@@ -8,6 +8,28 @@
 @media(max-width:800px){.gamebody{grid-template-columns:1fr 1fr}.courtpanel{grid-column:1/-1;grid-row:1}.playerpanel{grid-row:2}.setupgrid{grid-template-columns:1fr}}
 @media(max-width:480px){#setup,#game{padding:8px}.gamebody{grid-template-columns:1fr 1fr;gap:5px}.playerlist{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px}.playerpick{font-size:12px;padding:8px 2px}.commands button{padding:9px 10px;font-size:12px}.gamehead .score{font-size:30px}}
 
+
+/* Portrait repair: stack setup cards and prevent grid overflow */
+@media screen and (max-width:700px) and (orientation:portrait){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{width:100%;padding:10px;gap:8px}
+  header>div{min-width:0;max-width:100%}
+  header>div:last-child{width:100%;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));}
+  header button{min-width:0;padding:9px 6px;font-size:12px}
+  main{width:100%;max-width:100%;margin:8px auto;padding:0 8px}
+  #setup,#game{width:100%;max-width:100%;min-width:0;padding:10px}
+  .setupgrid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:10px;width:100%;min-width:0}
+  .setupgrid>.field,.setupgrid>.teamsetup{grid-column:1;min-width:0;width:100%;max-width:100%}
+  .teamsetup{padding:9px;min-width:0;width:100%}
+  .teamsetup .field,.teamsetup input,.teamsetup textarea{min-width:0;max-width:100%;width:100%}
+  .teamsetup .field>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:5px!important}
+  .teamsetup .field>div input{width:100%;min-width:0}
+  .teamsetup .field>div button{padding:8px 9px;white-space:normal}
+  .method{gap:5px}
+  .method button{font-size:12px;padding:8px 9px}
+  .note{font-size:11px;line-height:1.5}
+}
+
 /* Responsive layout: identical controls, selectable arrangement */
 html,body{width:100%;min-height:100%;overflow-x:hidden}
 header{width:100%;max-width:1600px;margin:0 auto;flex-wrap:wrap}
