@@ -82,6 +82,35 @@ html.is-portrait .gamebody .playerpanel.awaybox{grid-column:1/-1;order:3}
  html.is-landscape .setupgrid>.field,
  html.is-landscape .setupgrid>.teamsetup{grid-column:auto!important}
 }
+
+/* Setup layout: common match settings first, then two aligned team columns */
+#setup .setupgrid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ align-items:start;
+ gap:12px;
+}
+#setup .setupgrid>.field{grid-column:auto!important;min-width:0;width:100%;max-width:100%}
+#setup .setupgrid>.field:nth-child(5){grid-column:1/-1!important}
+#setup .setupgrid>.teamsetup{
+ grid-column:auto!important;
+ grid-row:auto!important;
+ min-width:0;width:100%;max-width:100%;
+ align-self:start;
+}
+#setup .teamsetup .field,
+#setup .teamsetup input,
+#setup .teamsetup textarea{min-width:0;max-width:100%}
+#setup .teamsetup .field>div{display:flex!important;gap:6px;min-width:0}
+#setup .teamsetup .field>div input{flex:1 1 0;width:0;min-width:0}
+#setup .teamsetup .field>div button{flex:0 0 auto}
+@media screen and (orientation:portrait){
+ #setup .setupgrid{grid-template-columns:minmax(0,1fr)!important}
+ #setup .setupgrid>.field,
+ #setup .setupgrid>.field:nth-child(5),
+ #setup .setupgrid>.teamsetup{grid-column:1/-1!important}
+}
 </style></head><body>
 <header><div><h1>🏀 BASKETBALL SCOREBOOK</h1><p>試合終了後スタッツ｜4Qシュートチャート</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" id="showSetup">試合設定・記録</button><button class="secondary" id="showStats">スタッツ表示</button><button id="save">PNG画像を保存</button> <button onclick="print()">印刷 / PDF</button></div></header>
 <main><div class="note"><b>レイアウト確認用サンプル：</b>チーム名・選手名・数値・シュート位置はサンプルデータです。実際の試合入力機能は今後の実装対象です。</div>
