@@ -8,16 +8,24 @@
 @media(max-width:800px){.gamebody{grid-template-columns:1fr 1fr}.courtpanel{grid-column:1/-1;grid-row:1}.playerpanel{grid-row:2}.setupgrid{grid-template-columns:1fr}}
 @media(max-width:480px){#setup,#game{padding:8px}.gamebody{grid-template-columns:1fr 1fr;gap:5px}.playerlist{grid-template-columns:repeat(2,minmax(0,1fr));padding:4px}.playerpick{font-size:12px;padding:8px 2px}.commands button{padding:9px 10px;font-size:12px}.gamehead .score{font-size:30px}}
 
-/* Unified landscape canvas: phone and tablet share identical geometry */
+/* Responsive layout: identical controls, selectable arrangement */
 html,body{width:100%;min-height:100%;overflow-x:hidden}
-header{width:1200px;max-width:none;transform-origin:top left;flex-wrap:nowrap}
-main{width:1200px;max-width:none;margin:14px 0 0;padding:0 10px;transform-origin:top left}
-.gamebody{grid-template-columns:220px minmax(0,1fr) 220px;gap:9px}
+header{width:100%;max-width:1600px;margin:0 auto;flex-wrap:wrap}
+main{width:100%;max-width:1600px;margin:14px auto;padding:0 10px}
+.gamebody{grid-template-columns:minmax(150px,1fr) minmax(280px,1.5fr) minmax(150px,1fr);gap:9px}
 .charts{grid-template-columns:repeat(4,minmax(0,1fr))}
 .tables,.totals{grid-template-columns:1fr 1fr}
 .setupgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .playerlist{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media print{header,main{transform:none!important;margin-left:0!important;width:100%!important}.gamebody{grid-template-columns:220px minmax(0,1fr) 220px}}
+.layout-stack .gamebody{grid-template-columns:minmax(0,1fr)}
+.layout-stack .courtpanel{order:1;grid-column:auto;grid-row:auto}
+.layout-stack .playerpanel.homebox{order:2;grid-row:auto}
+.layout-stack .playerpanel.awaybox{order:3;grid-row:auto}
+.layout-wide .gamebody{grid-template-columns:minmax(150px,1fr) minmax(280px,1.5fr) minmax(150px,1fr)}
+.layout-wide .courtpanel{grid-column:auto;grid-row:auto;order:0}
+.layout-wide .playerpanel{grid-row:auto;order:0}
+@media(max-width:700px){.layout-auto .gamebody{grid-template-columns:minmax(0,1fr)}.layout-auto .courtpanel{order:1}.layout-auto .playerpanel.homebox{order:2}.layout-auto .playerpanel.awaybox{order:3}}
+@media print{header,.note{display:none}main{margin:0;padding:0;width:100%}.gamebody{grid-template-columns:220px minmax(0,1fr) 220px}}
 </style></head><body>
 <header><div><h1>🏀 BASKETBALL SCOREBOOK</h1><p>試合終了後スタッツ｜4Qシュートチャート</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" id="showSetup">試合設定・記録</button><button class="secondary" id="showStats">スタッツ表示</button><button id="save">PNG画像を保存</button> <button onclick="print()">印刷 / PDF</button></div></header>
 <main><div class="note"><b>レイアウト確認用サンプル：</b>チーム名・選手名・数値・シュート位置はサンプルデータです。実際の試合入力機能は今後の実装対象です。</div>
@@ -29,6 +37,7 @@ main{width:1200px;max-width:none;margin:14px 0 0;padding:0 10px;transform-origin
 <div class="field"><label>大会名・遠征名</label><input id="eventName" placeholder="大会名・遠征名"></div>
 <div class="field"><label>試合日（作成日）</label><input id="matchDate" type="date"></div>
 <div class="field"><label>会場</label><input id="venue" placeholder="会場名"></div>
+<div class="field"><label>画面レイアウト（スマホ・タブレット共通）</label><select id="layoutMode"><option value="auto" selected>自動切替（画面幅に合わせる）</option><option value="wide">横並び（選手・コート・選手）</option><option value="stack">縦並び（コート→自チーム→相手チーム）</option></select><span class="small">試合中でも「試合設定・記録」から変更できます。</span></div>
 <div class="teamsetup homebox"><h3 style="color:#c51f2b">自チーム</h3><div class="field"><label>チーム名</label><input id="homeName" value="自チーム"></div><label class="small">選手登録方法</label><div class="method" data-team="home"><button data-method="paste" class="active">名簿ペースト</button><button data-method="keypad">番号を追加</button><button data-method="preset">4〜18を登録</button></div><div class="field"><textarea id="homePaste" rows="2" placeholder="背番号と名前を1行ずつ入力（例：4 山田太郎）"></textarea></div><div class="rosterarea" id="homeRoster"></div><div class="field" style="margin-top:8px"><label>背番号を追加</label><div style="display:flex;gap:6px"><input id="homeNo" type="number" min="0" max="99" placeholder="番号"><input id="homePlayerName" placeholder="選手名（任意）"><button class="actionbtn" data-add="home">追加</button></div></div></div>
 <div class="teamsetup awaybox"><h3 style="color:#1556a5">相手チーム</h3><div class="field"><label>チーム名</label><input id="awayName" value="相手チーム"></div><label class="small">選手登録方法</label><div class="method" data-team="away"><button data-method="paste" class="active">名簿ペースト</button><button data-method="keypad">番号を追加</button><button data-method="preset">4〜18を登録</button></div><div class="field"><textarea id="awayPaste" rows="2" placeholder="背番号と名前を1行ずつ入力（例：4 田中太郎）"></textarea></div><div class="rosterarea" id="awayRoster"></div><div class="field" style="margin-top:8px"><label>背番号を追加</label><div style="display:flex;gap:6px"><input id="awayNo" type="number" min="0" max="99" placeholder="番号"><input id="awayPlayerName" placeholder="選手名（任意）"><button class="actionbtn" data-add="away">追加</button></div></div></div>
 </div>
@@ -80,6 +89,8 @@ let q=1,selected={team:'home',player:null},spot=null,events=[],lastShot=null,sho
 const scores={home:0,away:0},qScores={home:[0,0,0,0,0],away:[0,0,0,0,0]};
 const $=id=>document.getElementById(id);
 $('matchDate').value=new Date().toISOString().slice(0,10);
+function applyLayout(){document.body.classList.remove('layout-auto','layout-wide','layout-stack');document.body.classList.add('layout-'+$('layoutMode').value)}
+$('layoutMode').addEventListener('change',applyLayout);applyLayout();
 function drawRoster(t){$(t+'Roster').innerHTML=teams[t].map(p=>'<span class="rosterchip">#'+p.no+' '+(p.name||'')+'</span>').join('')}
 function addPlayer(t,no,name){no=Number(no);if(!Number.isInteger(no)||no<0||no>99||teams[t].some(p=>p.no===no))return false;teams[t].push({no,name:name||'',played:false,stats:{pts:0,p2m:0,p2a:0,p3m:0,p3a:0,ftm:0,fta:0,reb:0,ast:0,stl:0,blk:0,to:0,pf:0}});teams[t].sort((a,b)=>a.no-b.no);drawRoster(t);return true}
 document.querySelectorAll('.method button').forEach(b=>b.onclick=()=>{let t=b.parentElement.dataset.team;methods[t]=b.dataset.method;b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.method==='preset'){for(let n=4;n<=18;n++)addPlayer(t,n,'')}else if(b.dataset.method==='paste'){let text=$(t+'Paste').value.trim();text.split(/\n/).filter(Boolean).forEach(line=>{let m=line.trim().match(/^(\d+)\s+(.+)$/);if(m)addPlayer(t,m[1],m[2])})}});
@@ -110,24 +121,4 @@ $('finishGame').onclick=()=>{$('game').style.display='none';$('report').style.di
 })();
 </script>
 
-<script>
-(()=>{
-const BASE=1200;
-function fitUnifiedCanvas(){
- const scale=Math.min(1,Math.max(.35,(window.innerWidth-8)/BASE));
- const header=document.querySelector('header'),main=document.querySelector('main');
- [header,main].forEach((el,i)=>{
-  if(!el)return;
-  el.style.transform='scale('+scale+')';
-  el.style.marginLeft=Math.max(4,(window.innerWidth-BASE*scale)/2)+'px';
-  if(i===0){el.style.marginBottom=-(el.offsetHeight*(1-scale))+'px'}
-  else{el.style.marginBottom=-(el.scrollHeight*(1-scale))+'px'}
- });
-}
-window.addEventListener('resize',fitUnifiedCanvas,{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(fitUnifiedCanvas,120));
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',fitUnifiedCanvas);else fitUnifiedCanvas();
-if(window.ResizeObserver){const ro=new ResizeObserver(fitUnifiedCanvas);const m=document.querySelector('main');if(m)ro.observe(m)}
-})();
-</script>
 </body></html>
