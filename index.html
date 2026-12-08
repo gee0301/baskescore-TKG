@@ -48,6 +48,23 @@ main{width:100%;max-width:1600px;margin:14px auto;padding:0 10px}
 .layout-wide .playerpanel{grid-row:auto;order:0}
 @media(max-width:700px){.layout-auto .gamebody{grid-template-columns:minmax(0,1fr)}.layout-auto .courtpanel{order:1}.layout-auto .playerpanel.homebox{order:2}.layout-auto .playerpanel.awaybox{order:3}}
 @media print{header,.note{display:none}main{margin:0;padding:0;width:100%}.gamebody{grid-template-columns:220px minmax(0,1fr) 220px}}
+
+/* Final portrait override: orientation takes priority over device CSS width */
+@media screen and (orientation:portrait){
+  main{width:100%;max-width:100%;padding-left:8px;padding-right:8px}
+  #setup,#game{width:100%;max-width:100%;min-width:0}
+  .setupgrid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row;gap:12px}
+  .setupgrid>.field,.setupgrid>.teamsetup{grid-column:1 / -1!important;width:100%;max-width:100%;min-width:0}
+  .teamsetup{width:100%;max-width:100%;min-width:0}
+  .teamsetup .field{width:100%;min-width:0}
+  .teamsetup input,.teamsetup textarea{width:100%;max-width:100%;min-width:0}
+  .teamsetup .field>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px!important;width:100%}
+  .teamsetup .field>div>*{min-width:0}
+  .layout-auto .gamebody{grid-template-columns:minmax(0,1fr)!important}
+  .layout-auto .courtpanel{order:1;grid-column:1/-1}
+  .layout-auto .playerpanel.homebox{order:2;grid-row:auto}
+  .layout-auto .playerpanel.awaybox{order:3;grid-row:auto}
+}
 </style></head><body>
 <header><div><h1>🏀 BASKETBALL SCOREBOOK</h1><p>試合終了後スタッツ｜4Qシュートチャート</p></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="secondary" id="showSetup">試合設定・記録</button><button class="secondary" id="showStats">スタッツ表示</button><button id="save">PNG画像を保存</button> <button onclick="print()">印刷 / PDF</button></div></header>
 <main><div class="note"><b>レイアウト確認用サンプル：</b>チーム名・選手名・数値・シュート位置はサンプルデータです。実際の試合入力機能は今後の実装対象です。</div>
