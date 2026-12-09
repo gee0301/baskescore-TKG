@@ -95,7 +95,7 @@ function selectedPlayer(){return state.selected?player(state.selected.t,state.se
 function addEvent(e){e.id=crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random());e.q=state.q;state.events.push(e);state.selected=null;state.spot=null;updateGame();if(state.tab==='team')renderStats();if(e.type==='shot'&&!e.made&&!e.blocked)reboundAfterMiss(e.t,e.id);return e}
 function reboundAfterMiss(shootingTeam,shotId){const defense=shootingTeam==='home'?'away':'home';modal('リバウンド｜次のプレー','<p>リバウンドを取ったチームを選択してください。</p><div class="choicegrid"><button data-rebteam="off">'+esc(team(shootingTeam).name)+'（OR）</button><button data-rebteam="def">'+esc(team(defense).name)+'（DR）</button><button data-rebteam="none">リバウンドなし</button></div>');$('modalBody').onclick=ev=>{const b=ev.target.closest('[data-rebteam]');if(!b)return;const side=b.dataset.rebteam;if(side==='none'){closeModal();return}const t=side==='off'?shootingTeam:defense,kind=side==='off'?'oreb':'dreb';modal('リバウンド選手｜'+team(t).name,'<div class="choicegrid">'+active(t).map(p=>'<button data-rebplayer="'+p.no+'">#'+p.no+' '+esc(p.name)+'</button>').join('')+'</div>');$('modalBody').onclick=ev2=>{const x=ev2.target.closest('[data-rebplayer]');if(!x)return;state.events.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),q:state.q,type:'reb',t,no:Number(x.dataset.rebplayer),kind,parentId:shotId});closeModal();updateGame();if(state.tab==='team')renderStats()}}}
 function askPlayer(title,teamsAllowed=['home','away']){let html=teamsAllowed.map(t=>'<h4 style="color:'+(t==='home'?'var(--red)':'var(--blue)')+'">'+esc(team(t).name)+'</h4><div class="choicegrid">'+active(t).map(p=>'<button data-pick="'+t+':'+p.no+'">#'+p.no+' '+esc(p.name)+'</button>').join('')+'</div>').join('');modal(title,html);return new Promise(resolve=>{$('modalBody').onclick=e=>{let b=e.target.closest('[data-pick]');if(!b)return;let [t,no]=b.dataset.pick.split(':');closeModal();resolve({t,no:Number(no)})}})}
-async function command(cmd){if(cmd==='sub'){substitution();return}let p=selectedPlayer();if(!p){alert('先にコート上の選手を選択してください。');return}let t=state.selected.t,no=p.no;
+async function command(cmd){if(cmd==='sub'){substitution();return}let p=selectedPlayer();if(!p){alert('先にコート上の選手を選択してください。');return}let t=state.selected.t,no=p.no;const isBench=!team(t).court.includes(no);if(isBench&&cmd!=='foul'){alert('ベンチ選手はテクニカルファウルの記録のみ選択できます。');return}
 if(['2in','2out','3in','3out'].includes(cmd)){const points=cmd[0]==='2'?2:3,made=cmd.endsWith('in');state.pendingShot={t,no,kind:'p'+points,made,points};state.spot=null;$('selectionLabel').textContent=team(t).name+' #'+no+'｜'+points+'P '+(made?'IN':'OUT')+'。コート位置をタップしてください。';return}
 if(cmd==='ft'){modal('フリースロー｜本数','<div class="choicegrid">'+[1,2,3].map(n=>'<button data-ftn="'+n+'">'+n+'本</button>').join('')+'</div>');$('modalBody').onclick=e=>{let b=e.target.closest('[data-ftn]');if(!b)return;const count=Number(b.dataset.ftn),results=[];let index=0;function drawFT(){modal('FT結果｜'+(index+1)+'/'+count+'本','<p>#'+no+' '+esc(p.name)+' の '+(index+1)+'本目</p><div class="choicegrid"><button data-ftresult="1" class="primary">IN 成功</button><button data-ftresult="0">OUT 失敗</button></div><div class="muted">入力済み：'+results.map(v=>v?'IN':'OUT').join('・')+'</div>');$('modalBody').onclick=ev=>{let x=ev.target.closest('[data-ftresult]');if(!x)return;results.push(x.dataset.ftresult==='1');index++;if(index<count){drawFT();return}results.forEach(made=>state.events.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),q:state.q,type:'ft',t,no,made}));state.selected=null;state.spot=null;closeModal();updateGame();if(state.tab==='team')renderStats()}}drawFT()};return}
 if(cmd==='reb'){modal('リバウンド','<div class="choicegrid"><button data-reb="oreb">OR</button><button data-reb="dreb">DR</button></div>');$('modalBody').onclick=e=>{let b=e.target.closest('[data-reb]');if(b){addEvent({type:'reb',t,no,kind:b.dataset.reb});closeModal()}};return}
@@ -103,11 +103,45 @@ if(cmd==='ast'){let other=active(t).filter(x=>x.no!==no);modal('アシスト選�
 if(cmd==='stl'){let victim=await askPlayer('スティールされた選手',[t==='home'?'away':'home']);const steal=addEvent({type:'stl',t,no});const turnover=addEvent({type:'to',t:victim.t,no:victim.no,kind:'スティールによるTO',linkedId:steal.id});steal.linkedId=turnover.id;return}
 if(cmd==='blk'){let victim=await askPlayer('ブロックされたシュートの選手',[t==='home'?'away':'home']);const block=addEvent({type:'blk',t,no,victim:victim.no,victimTeam:victim.t});const attempt=addEvent({type:'shot',t:victim.t,no:victim.no,kind:'p2',made:false,points:2,spot:null,blocked:true,linkedId:block.id});block.linkedId=attempt.id;return}
 if(cmd==='to'){modal('ターンオーバーの種類','<div class="choicegrid">'+['パスミス','キャッチミス','ドリブルミス','トラベリング','ダブルドリブル','アウト・オブ・バウンズ','その他'].map(v=>'<button data-to="'+v+'">'+v+'</button>').join('')+'</div>');$('modalBody').onclick=e=>{let b=e.target.closest('[data-to]');if(b){addEvent({type:'to',t,no,kind:b.dataset.to});closeModal()}};return}
-if(cmd==='foul'){modal('ファウルの種類','<div class="choicegrid">'+['基本ファウル','オフェンスファウル','テクニカルファウル','HCテクニカル','ACテクニカル'].map(v=>'<button data-foul="'+v+'">'+v+'</button>').join('')+'</div>');$('modalBody').onclick=e=>{let b=e.target.closest('[data-foul]');if(!b)return;addEvent({type:'foul',t,no,kind:b.dataset.foul,target:b.dataset.foul.includes('HC')?'HC':b.dataset.foul.includes('AC')?'AC':'player'});closeModal();if(b.dataset.foul!=='HCテクニカル'&&b.dataset.foul!=='ACテクニカル'&&getStats(t,no).pf===5)modal('5ファウル','5ファウルです。メンバー変更しますか？<div class="modalactions"><button id="foulLater">後で変更</button><button class="primary" id="foulSub">交代する</button></div>');$('foulLater')?.addEventListener('click',closeModal);$('foulSub')?.addEventListener('click',()=>{closeModal();substitution()})};return}
+if(cmd==='foul'){const foulOptions=isBench?['テクニカルファウル']:['基本ファウル','オフェンスファウル','テクニカルファウル','HCテクニカル','ACテクニカル'];modal('ファウルの種類','<div class="choicegrid">'+foulOptions.map(v=>'<button data-foul="'+v+'">'+v+'</button>').join('')+'</div>');$('modalBody').onclick=e=>{let b=e.target.closest('[data-foul]');if(!b)return;addEvent({type:'foul',t,no,kind:b.dataset.foul,target:b.dataset.foul.includes('HC')?'HC':b.dataset.foul.includes('AC')?'AC':'player'});closeModal();if(b.dataset.foul!=='HCテクニカル'&&b.dataset.foul!=='ACテクニカル'&&getStats(t,no).pf===5)modal('5ファウル','5ファウルです。メンバー変更しますか？<div class="modalactions"><button id="foulLater">後で変更</button><button class="primary" id="foulSub">交代する</button></div>');$('foulLater')?.addEventListener('click',closeModal);$('foulSub')?.addEventListener('click',()=>{closeModal();substitution()})};return}
 }
 document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>command(b.dataset.cmd));
 async function substitution(){let t=state.selected?.t||'home';if(state.format==='u12'&&state.q<4){modal('U12交代','通常交代は4Qからです。負傷などの緊急交代として記録しますか？<div class="modalactions"><button id="noEmergency">戻る</button><button class="primary" id="yesEmergency">緊急交代</button></div>');$('noEmergency').onclick=closeModal;$('yesEmergency').onclick=()=>subForm(t,true)}else subForm(t,false)}
-function subForm(t,emergency){let count=1;function draw(){let on=active(t),off=team(t).roster.filter(p=>!team(t).court.includes(p.no));modal('選手交代｜'+team(t).name,'<p>交代人数を選択</p><div class="choicegrid">'+[1,2,3,4,5].map(n=>'<button data-count="'+n+'" class="'+(n===count?'chosen':'')+'">'+n+'人</button>').join('')+'</div><div id="subRows">'+Array.from({length:count},(_,i)=>'<div class="grid2"><div class="field"><label>OUT</label><select id="out'+i+'">'+on.map(p=>'<option value="'+p.no+'">#'+p.no+' '+esc(p.name)+'</option>').join('')+'</select></div><div class="field"><label>IN</label><select id="in'+i+'">'+off.map(p=>'<option value="'+p.no+'">#'+p.no+' '+esc(p.name)+'</option>').join('')+'</select></div></div>').join('')+'</div><div class="modalactions"><button id="subCancel">戻る</button><button class="primary" id="subSave">交代確定</button></div>');document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{count=Number(b.dataset.count);draw()});$('subCancel').onclick=closeModal;$('subSave').onclick=()=>{let changes=[];for(let i=0;i<count;i++){let out=Number($('out'+i).value),inn=Number($('in'+i).value);if(changes.some(c=>c.out===out||c.in===inn)){alert('同じ選手を重複指定できません。');return}changes.push({out,in:inn})}changes.forEach(c=>{team(t).court=team(t).court.filter(n=>n!==c.out);team(t).court.push(c.in)});team(t).court.sort((a,b)=>a-b);addEvent({type:'sub',t,no:null,changes,emergency});closeModal()}}draw()}
+function subForm(t,emergency){
+ let count=1;
+ function draw(){
+  let on=active(t),off=team(t).roster.filter(p=>!team(t).court.includes(p.no));
+  const options=list=>list.map(p=>'<option value="'+p.no+'">#'+p.no+' '+esc(p.name)+'</option>').join('');
+  modal('選手交代｜'+team(t).name,
+   '<p>交代人数を選択</p><div class="choicegrid">'+[1,2,3,4,5].map(n=>'<button data-count="'+n+'" class="'+(n===count?'chosen':'')+'">'+n+'人</button>').join('')+'</div>'+
+   '<div id="subRows">'+Array.from({length:count},(_,i)=>'<div class="grid2"><div class="field"><label>OUT</label><select id="out'+i+'">'+options(on)+'</select></div><div class="field"><label>IN</label><select id="in'+i+'">'+options(off)+'</select></div></div>').join('')+'</div>'+
+   '<div class="divider"></div><h4>未登録選手を追加</h4><div class="grid2"><div class="field"><label>背番号</label><input id="subNewNo" type="number" min="0" max="99" inputmode="numeric"></div><div class="field"><label>名前（任意）</label><input id="subNewName" maxlength="7"></div></div><button id="subAddPlayer">選手を追加して交代候補にする</button>'+
+   '<div class="modalactions"><button id="subCancel">戻る</button><button class="primary" id="subSave">交代内容を確認</button></div>');
+  document.querySelectorAll('[data-count]').forEach(b=>b.onclick=()=>{count=Number(b.dataset.count);draw()});
+  $('subCancel').onclick=closeModal;
+  $('subAddPlayer').onclick=()=>{
+   const no=$('subNewNo').value,name=$('subNewName').value;
+   if(no===''||!addPlayer(t,no,name)){alert('背番号は0〜99、同じチーム内で重複しない番号にしてください。');return}
+   draw();
+  };
+  $('subSave').onclick=()=>{
+   let changes=[];
+   for(let i=0;i<count;i++){
+    const outEl=$('out'+i),inEl=$('in'+i);
+    if(!outEl||!inEl||!inEl.value){alert('交代する選手を選択してください。');return}
+    let out=Number(outEl.value),inn=Number(inEl.value);
+    if(changes.some(c=>c.out===out||c.in===inn)||out===inn){alert('同じ選手を重複指定できません。');return}
+    changes.push({out,in:inn});
+   }
+   const nextCourt=team(t).court.filter(n=>!changes.some(c=>c.out===n));
+   changes.forEach(c=>nextCourt.push(c.in));
+   if(nextCourt.length!==5||new Set(nextCourt).size!==5){alert('交代後のコート上の選手が5名になるように選択してください。');return}
+   changes.forEach(c=>{team(t).court=team(t).court.filter(n=>n!==c.out);team(t).court.push(c.in)});
+   team(t).court.sort((a,b)=>a-b);closeModal();addEvent({type:'sub',t,no:null,changes,emergency});
+  };
+ }
+ draw();
+}
 $('prevQ').onclick=()=>{if(state.q>1){state.q--;updateGame()}};
 $('nextQ').onclick=()=>{if(state.q===state.maxQ)state.maxQ++;if(state.q<state.maxQ){state.q++;if(state.q===3&&!state.arrowManual)state.arrow=-1;updateGame()}};
 $('arrow').onclick=()=>{state.arrow*=-1;state.arrowManual=true;updateGame()};
