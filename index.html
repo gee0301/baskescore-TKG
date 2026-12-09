@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#10294b"><title>バスケプラス TKG ver.</title>
 <style>
+
 /* Shared styles: setup, lineup, game, stats and modal components. Cascade order is intentionally preserved. */
+/* 1. Base styles and match setup */
 :root {
   --navy:#10294b;
   --red:#c51f2b;
@@ -159,6 +161,7 @@ main {
 .away-bg {
   background:var(--blue);
 }
+/* 2. Scoreboard and quarter navigation */
 .scoreboard {
   display:grid;
   grid-template-columns:1fr auto 1fr;
@@ -209,6 +212,7 @@ main {
   min-width:45px;
   text-align:center;
 }
+/* 3. Player panels and court layout */
 .gamegrid {
   display:grid;
   grid-template-columns:minmax(150px,1fr) minmax(280px,1.5fr) minmax(150px,1fr);
@@ -270,6 +274,7 @@ main {
   color:#64748b;
   padding:5px;
 }
+/* 4. Record commands and event history */
 .commands {
   display:flex;
   gap:6px;
@@ -340,6 +345,7 @@ main {
   padding:5px 8px;
   font-size:11px;
 }
+/* 5. Popups and starting lineup selection */
 .modalback {
   position:fixed;
   inset:0;
@@ -421,6 +427,7 @@ main {
   justify-content:flex-end;
   margin-top:12px;
 }
+/* 6. Statistics tables and shot charts */
 .stats-tabs {
   display:flex;
   gap:6px;
@@ -502,6 +509,9 @@ td.name {
   font-size:12px;
   margin-bottom:10px;
 }
+/* 7. Shared overflow and responsive safeguards */
+body {
+  overflow-x:hidden;
 body {
   overflow-x:hidden;
 }
@@ -585,6 +595,8 @@ body:has(#setup:not(.hidden))::before {
   order:4;
   margin:0;
 }
+/* 8. Device-specific layouts: portrait and landscape */
+@media(max-width:700px) and (orientation:portrait) {
 @media(max-width:700px) and (orientation:portrait) {
   .gamegrid {
     grid-template-columns:minmax(0,1fr) minmax(0,1fr);
@@ -883,6 +895,8 @@ body:has(#setup:not(.hidden))::before {
     padding:3px 4px;
   }
 }
+/* 9. Final game-screen layout overrides (kept last intentionally) */
+/* Compact vertical player lists; one full-width command row above the court. */
 /* Compact vertical player lists; one full-width command row above the court. */
 .gamegrid {
   grid-template-columns:minmax(78px,.62fr) minmax(0,3.4fr) minmax(78px,.62fr);
@@ -1103,6 +1117,7 @@ body:has(#setup:not(.hidden))::before {
     letter-spacing:-.05em;
   }
 }
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
