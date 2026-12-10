@@ -1115,6 +1115,23 @@ body:has(#setup:not(.hidden))::before {
   }
 }
 
+
+/* Scoreboard refinement: compact team panels, quarter above score, arrow-only control. */
+.scoreboard {grid-template-columns:minmax(0,.78fr) auto minmax(0,.78fr);gap:6px}
+.scoreboard .team-head {min-width:0;min-height:76px;padding:6px 4px;gap:5px}
+.scoreboard .team-head strong {font-size:clamp(12px,1.65vw,18px);line-height:1.15}
+.scoreboard .team-under {gap:4px;font-size:clamp(9px,1vw,11px)}
+.scoreboard .team-under button {padding:4px 6px;font-size:inherit}
+.current-quarter {font-size:clamp(13px,1.5vw,18px);font-weight:900;line-height:1.15;margin-bottom:3px}
+.qnav #arrow {min-width:36px;padding:6px 10px;font-size:20px;line-height:1}
+@media(max-width:700px) and (orientation:portrait) {
+  .scoreboard {grid-template-columns:minmax(0,.9fr) auto minmax(0,.9fr);gap:3px}
+  .scoreboard .team-head {min-height:68px;padding:5px 2px}
+  .scoreboard .team-head strong {font-size:11px}
+  .scoreboard .team-under {font-size:9px;gap:3px}
+  .scoreboard .team-under button {padding:3px 4px}
+  .current-quarter {font-size:13px}
+}
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
@@ -1141,8 +1158,8 @@ body:has(#setup:not(.hidden))::before {
 </section>
 <section id="lineup" class="panel hidden"><h2 class="title">スターティングメンバー</h2><p class="muted">各チーム5名を選択してください。背番号を押して選択・解除します。</p><div class="grid2"><div><h3 id="lineHomeTitle" style="color:var(--red)">自チーム</h3><div class="chips" id="lineHome"></div></div><div><h3 id="lineAwayTitle" style="color:var(--blue)">相手チーム</h3><div class="chips" id="lineAway"></div></div></div><div class="modalactions"><button id="lineBack">戻る</button><button class="primary" id="lineConfirm">試合開始</button></div></section>
 <section id="game" class="panel hidden">
-<div class="scoreboard"><div class="team-head home-bg"><strong id="gameHomeName">自チーム</strong><div class="team-under"><button id="timeoutHome">TO 0</button><span id="teamFoulsHome">チームファウル 0</span></div></div><div class="scorecenter"><div class="score"><span id="scoreHome" style="color:var(--red)">0</span> - <span id="scoreAway" style="color:var(--blue)">0</span></div><div class="qline" id="qScores"></div></div><div class="team-head away-bg"><strong id="gameAwayName">相手チーム</strong><div class="team-under"><button id="timeoutAway">TO 0</button><span id="teamFoulsAway">チームファウル 0</span></div></div></div>
-<div class="qnav"><button id="prevQ">前へ</button><strong id="currentQ">1Q</strong><button id="nextQ">次へ</button><button id="arrow">→</button></div>
+<div class="scoreboard"><div class="team-head home-bg"><strong id="gameHomeName">自チーム</strong><div class="team-under"><button id="timeoutHome">TO 0</button><span id="teamFoulsHome">チームファウル 0</span></div></div><div class="scorecenter"><div class="current-quarter" id="currentQ">1Q</div><div class="score"><span id="scoreHome" style="color:var(--red)">0</span> - <span id="scoreAway" style="color:var(--blue)">0</span></div><div class="qline" id="qScores"></div></div><div class="team-head away-bg"><strong id="gameAwayName">相手チーム</strong><div class="team-under"><button id="timeoutAway">TO 0</button><span id="teamFoulsAway">チームファウル 0</span></div></div></div>
+<div class="qnav"><button id="prevQ">前へ</button><button id="nextQ">次へ</button><button id="arrow" aria-label="攻撃方向を切り替え">→</button></div>
 <div class="gamegrid">
 <div class="commands"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="3in">3P IN</button><button class="c-shot" data-cmd="3out">3P OUT</button><button class="c-shot" data-cmd="ft">FT</button><button class="c-reb" data-cmd="reb">REB</button><button class="c-ast" data-cmd="ast">AST</button><button class="c-def" data-cmd="stl">STL</button><button class="c-def" data-cmd="blk">BLK</button><button class="c-foul" data-cmd="foul">FOUL</button><button class="c-to" data-cmd="to">TO</button><button data-cmd="sub">選手交代</button></div>
 <div class="playerpanel home"><h3 class="home-bg" id="homePanelTitle">自チーム｜コート上</h3><div class="playergrid" id="homeCourt"></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="homeBench"></div></div></div>
