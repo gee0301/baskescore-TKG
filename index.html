@@ -1156,6 +1156,40 @@ body:has(#setup:not(.hidden))::before {
 .court-record-layout #shotCourt{min-width:0;width:100%;align-self:center}
 @media(max-width:700px) and (orientation:portrait){.court-record-layout{grid-template-columns:58px minmax(0,1fr) 58px;gap:3px;padding:3px}.shot-command-side{gap:4px}.shot-command-side button{font-size:9px;min-height:38px;padding:3px 1px}.current-quarter{font-size:16px;padding:3px 18px 3px 7px}.score-arrow{padding:3px 7px}}
 @media(max-width:900px) and (orientation:landscape){.court-record-layout{grid-template-columns:62px minmax(0,1fr) 62px;gap:3px;padding:3px}.shot-command-side button{font-size:10px;min-height:36px;padding:3px 1px}}
+
+/* Match setup: prevent even slight horizontal scrolling on phones/tablets. */
+#setup:not(.hidden) {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+}
+#setup,
+#setup * {
+  min-width: 0;
+  max-width: 100%;
+}
+#setup .grid2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#setup .teamsetup,
+#setup .field,
+#setup .chips,
+#setup .notice {
+  min-width: 0;
+  max-width: 100%;
+}
+#setup input,
+#setup select,
+#setup textarea,
+#setup button {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  #setup .grid2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
