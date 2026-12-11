@@ -1301,7 +1301,46 @@ function text(x,v,xx,yy,font='20px sans-serif',color='#17243a'){x.font=font;x.fi
 function save(cv,kind){const a=document.createElement('a');a.download=base.concat(kind+'.png').map(clean).join('_');a.href=cv.toDataURL('image/png');a.click();files.push(a.download)}
 function statRows(t,q=null){const z=totals(t,q);return [['得点',score(t,q)],['2P成功/試投',z.p2m+'/'+z.p2a],['2P成功率',fmtPct(z.p2m,z.p2a)],['3P成功/試投',z.p3m+'/'+z.p3a],['3P成功率',fmtPct(z.p3m,z.p3a)],['FT成功/試投',z.ftm+'/'+z.fta],['FT成功率',fmtPct(z.ftm,z.fta)],['OR',z.oreb],['DR',z.dreb],['REB合計',z.oreb+z.dreb],['AST',z.ast],['STL',z.stl],['BLK',z.blk],['TO',z.to],['ファウル',z.pf],['HCテクニカル',staffFoulCount(t,'HC')],['ACテクニカル',staffFoulCount(t,'AC')]]}
 function drawTable(x,t,q,top){const rows=team(t).roster.filter(p=>{const z=getStats(t,p.no,q);return (q===null&&team(t).court.includes(p.no))||statsKeys.some(k=>z[k])}).sort((a,b)=>a.no-b.no);const heads=['No.','選手名','PTS','2P','2P%','3P','3P%','FT','FT%','OR','DR','AST','STL','BLK','TO','TO内訳','PF'];const widths=[60,180,65,78,78,78,78,78,78,55,55,55,55,55,55,330,55];let xx=65,yy=top;x.fillStyle=t==='home'?'#c51f2b':'#1556a5';x.fillRect(65,yy-34,1670,48);text(x,team(t).name,82,yy,'bold 25px sans-serif','#fff');yy+=62;heads.forEach((h,i)=>{text(x,h,xx,yy,'bold 16px sans-serif','#10294b');xx+=widths[i]});yy+=18;x.strokeStyle='#cbd5e1';x.beginPath();x.moveTo(65,yy);x.lineTo(1735,yy);x.stroke();for(const p of rows){const z=getStats(t,p.no,q),toKinds=state.events.filter(e=>e.t===t&&e.no===p.no&&e.type==='to'&&(q===null||e.q===q)).reduce((a,e)=>(a[e.kind]=(a[e.kind]||0)+1,a),{}),toText=Object.entries(toKinds).map(([k,v])=>k+' '+v).join(' / ')||'なし',vals=[p.no,p.name||'',z.pts,z.p2m+'/'+z.p2a,fmtPct(z.p2m,z.p2a),z.p3m+'/'+z.p3a,fmtPct(z.p3m,z.p3a),z.ftm+'/'+z.fta,fmtPct(z.ftm,z.fta),z.oreb,z.dreb,z.ast,z.stl,z.blk,z.to,toText,z.pf];xx=65;yy+=34;vals.forEach((v,i)=>{text(x,v,xx,yy,'16px sans-serif');xx+=widths[i]});}return yy}
-function drawCourt(x,t,q){const bx=120,by=300,bw=1560,bh=836;x.save();x.translate(bx,by);x.scale(bw/560,bh/300);x.fillStyle='#e83e35';x.fillRect(2,2,556,296);const grad=x.createLinearGradient(0,10,0,290);grad.addColorStop(0,'#f4d49a');grad.addColorStop(.5,'#dcae69');grad.addColorStop(1,'#efc987');x.fillStyle=grad;x.fillRect(10,10,540,280);x.strokeStyle='#fff';x.lineWidth=2.5;x.strokeRect(10,10,540,280);for(let row=0;row<10;row++){const yy=10+row*28;x.strokeStyle='rgba(145,91,42,.20)';x.lineWidth=1;x.beginPath();x.moveTo(10,yy);x.lineTo(550,yy);x.stroke();for(let col=0;col<5;col++){const xx=10+col*108+(row%2)*54;x.strokeStyle='rgba(145,91,42,.16)';x.beginPath();x.moveTo(xx,yy);x.lineTo(xx,Math.min(290,yy+28));x.stroke()}}x.fillStyle='#ed463b';x.fillRect(12,100,88,100);x.fillStyle='#1976e8';x.fillRect(460,100,88,100);x.strokeStyle='#fff';x.lineWidth=2.3;x.strokeRect(12,100,88,100);x.strokeRect(460,100,88,100);x.beginPath();x.moveTo(280,10);x.lineTo(280,290);x.stroke();x.beginPath();x.arc(280,150,30,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(10,28);x.lineTo(86,28);x.ellipse(86,150,130,122,0,-Math.PI/2,Math.PI/2);x.lineTo(10,272);x.moveTo(550,28);x.lineTo(474,28);x.ellipse(474,150,130,122,0,-Math.PI/2,Math.PI/2,true);x.lineTo(550,272);x.stroke();x.beginPath();x.arc(100,150,34.5,-Math.PI/2,Math.PI/2);x.moveTo(460,115.5);x.arc(460,150,34.5,-Math.PI/2,Math.PI/2,true);x.stroke();x.beginPath();x.moveTo(24,135);x.lineTo(24,165);x.moveTo(536,135);x.lineTo(536,165);x.stroke();x.beginPath();x.arc(36,150,5,0,Math.PI*2);x.arc(524,150,5,0,Math.PI*2);x.stroke();x.restore();const z=totals(t,q);text(x,'2P '+z.p2m+'/'+z.p2a+'（'+fmtPct(z.p2m,z.p2a)+'）｜3P '+z.p3m+'/'+z.p3a+'（'+fmtPct(z.p3m,z.p3a)+'）｜FT '+z.ftm+'/'+z.fta+'（'+fmtPct(z.ftm,z.fta)+'）',bx,by+bh+58,'bold 26px sans-serif')}
+function drawCourt(x,t,q,bx,by,bw,bh){
+const sx=bw/560,sy=bh/300;
+x.save();x.translate(bx,by);x.scale(sx,sy);
+x.fillStyle='#e83e35';x.fillRect(2,2,556,296);
+const grad=x.createLinearGradient(0,10,0,290);grad.addColorStop(0,'#f4d49a');grad.addColorStop(.5,'#dcae69');grad.addColorStop(1,'#efc987');
+x.fillStyle=grad;x.fillRect(10,10,540,280);
+for(let row=0;row<10;row++){const yy=10+row*30;x.strokeStyle='rgba(145,91,42,.20)';x.lineWidth=1;x.beginPath();x.moveTo(10,yy);x.lineTo(550,yy);x.stroke();for(let col=0;col<5;col++){const xx=10+col*112+(row%2)*56;x.strokeStyle='rgba(145,91,42,.16)';x.beginPath();x.moveTo(xx,yy);x.lineTo(xx,Math.min(290,yy+30));x.stroke()}}
+x.strokeStyle='#fff';x.lineWidth=2.5;x.strokeRect(10,10,540,280);
+x.fillStyle='#ed463b';x.fillRect(12,100,88,100);x.fillStyle='#1976e8';x.fillRect(460,100,88,100);
+x.lineWidth=2.3;x.strokeRect(12,100,88,100);x.strokeRect(460,100,88,100);
+x.beginPath();x.moveTo(280,10);x.lineTo(280,290);x.stroke();
+x.beginPath();x.arc(280,150,30,0,Math.PI*2);x.stroke();
+x.beginPath();x.moveTo(10,28);x.lineTo(86,28);x.ellipse(86,150,130,130,0,-Math.PI/2,Math.PI/2);x.lineTo(10,272);
+x.moveTo(550,28);x.lineTo(474,28);x.ellipse(474,150,130,130,0,-Math.PI/2,Math.PI/2,true);x.lineTo(550,272);x.stroke();
+x.beginPath();x.arc(100,150,22.5,-Math.PI/2,Math.PI/2);x.moveTo(460,127.5);x.arc(460,150,22.5,-Math.PI/2,Math.PI/2,true);x.stroke();
+x.beginPath();x.moveTo(24,135);x.lineTo(24,165);x.moveTo(536,135);x.lineTo(536,165);x.stroke();
+x.beginPath();x.arc(36,150,5,0,Math.PI*2);x.arc(524,150,5,0,Math.PI*2);x.stroke();
+x.restore();
+const z=totals(t,q);text(x,'2P '+z.p2m+'/'+z.p2a+'（'+fmtPct(z.p2m,z.p2a)+'）｜3P '+z.p3m+'/'+z.p3a+'（'+fmtPct(z.p3m,z.p3a)+'）｜FT '+z.ftm+'/'+z.fta+'（'+fmtPct(z.ftm,z.fta)+'）',bx,by+bh+34,'bold 19px sans-serif');
+}
+function combinedShotChartsPage(){
+const cols=2,rowsPerTeam=Math.ceil(state.maxQ/cols),left=75,gapX=70,chartW=790,chartH=chartW*300/560,cardH=chartH+72,teamGap=78,top=250;
+const groupH=58+rowsPerTeam*cardH+teamGap;
+const cv=document.createElement('canvas');cv.width=1800;cv.height=Math.ceil(top+2*groupH+70);
+const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+x.fillStyle='#10294b';x.font='bold 42px sans-serif';x.fillText('バスケプラス TKG ver.',65,72);
+x.font='bold 34px sans-serif';x.fillText('シュートチャート｜全Q',65,132);
+x.font='22px sans-serif';x.fillStyle='#475569';x.fillText(($('eventName').value||'')+'｜'+($('matchDate').value||'')+'｜'+($('venue').value||'')+'｜'+team('home').name+' '+score('home')+' - '+score('away')+' '+team('away').name,65,178);
+for(const [ti,t] of ['home','away'].entries()){
+const groupTop=top+ti*groupH;
+x.fillStyle=t==='home'?'#c51f2b':'#1556a5';x.fillRect(65,groupTop-42,1670,44);
+text(x,team(t).name+'｜'+(t==='home'?'自チーム':'相手チーム'),82,groupTop-11,'bold 25px sans-serif','#fff');
+for(let q=1;q<=state.maxQ;q++){
+const i=q-1,col=i%cols,row=Math.floor(i/cols),bx=left+col*(chartW+gapX),by=groupTop+row*cardH+26;
+text(x,qLabel(q),bx,by-5,'bold 22px sans-serif','#10294b');
+drawCourt(x,t,q,bx,by,chartW,chartH);
+}
+}
+save(cv,'シュートチャート_自チーム上_相手チーム下');
+}
 function combinedStatsPage(){
 const visibleCount=t=>team(t).roster.filter(p=>{const z=getStats(t,p.no,null);return team(t).court.includes(p.no)||statsKeys.some(k=>z[k])}).length;
 const homeRows=visibleCount('home'),awayRows=visibleCount('away'),top=470,tableGap=78;
@@ -1323,7 +1362,7 @@ const homeBottom=drawTable(x,'home',null,top+25);drawTable(x,'away',null,homeBot
 save(cv,'チーム別・個人スタッツ');
 }
 combinedStatsPage();
-for(const t of ['home','away'])for(let q=1;q<=state.maxQ;q++){const [cv,x]=page('シュートチャート｜'+team(t).name+'｜'+qLabel(q));drawCourt(x,t,q);save(cv,'シュートチャート_'+(t==='home'?'自チーム':'相手チーム')+'_'+qLabel(q))}
+combinedShotChartsPage()
 
 const notice=$('exportNotice');if(notice){notice.textContent='画像を保存しました（'+files.length+'枚）';notice.classList.remove('hidden');setTimeout(()=>notice.classList.add('hidden'),3500)}
 }
