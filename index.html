@@ -394,6 +394,13 @@ main {
 .choicegrid .chosen {
   outline:3px solid #f5b82e;
 }
+/* Prevent accidental double-tap zoom only on starting-player selection buttons */
+#lineup .lineup-chip {
+  touch-action:manipulation;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
 .lineup-chip {
   display:inline-flex;
   align-items:center;
