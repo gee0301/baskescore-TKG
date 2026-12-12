@@ -1403,6 +1403,172 @@ body:has(#setup:not(.hidden))::before {
   }
 }
 
+
+/* Final explicit placement: player five + 2P/FT + court + 3P + opponent five. */
+.gamegrid{
+  display:grid!important;
+  grid-template-columns:minmax(112px,.9fr) 72px minmax(0,3.8fr) 72px minmax(112px,.9fr)!important;
+  grid-template-rows:auto auto auto;
+  align-items:stretch;
+  gap:6px;
+}
+.gamegrid>.commands{
+  grid-column:1/-1!important;
+  grid-row:1!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center;
+  flex-wrap:wrap;
+  width:100%;
+  margin:0 auto!important;
+  gap:6px!important;
+}
+.gamegrid>.commands button{
+  flex:0 1 108px!important;
+  min-width:82px!important;
+  max-width:132px;
+  white-space:nowrap;
+  text-align:center;
+}
+.gamegrid>.playerpanel.home{
+  grid-column:1!important;
+  grid-row:2!important;
+  min-width:0;
+}
+.gamegrid>.shot-command-left{
+  grid-column:2!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-direction:column;
+  justify-content:space-evenly;
+  align-items:stretch;
+  gap:6px;
+  min-width:0;
+  padding:5px 0;
+}
+.gamegrid>.court{
+  grid-column:3!important;
+  grid-row:2!important;
+  min-width:0;
+  width:100%;
+}
+.gamegrid>.shot-command-3p{
+  grid-column:4!important;
+  grid-row:2!important;
+  display:flex!important;
+  flex-direction:column;
+  justify-content:space-evenly;
+  align-items:stretch;
+  gap:6px;
+  min-width:0;
+  padding:5px 0;
+}
+.gamegrid>.playerpanel.away{
+  grid-column:5!important;
+  grid-row:2!important;
+  min-width:0;
+}
+.gamegrid>.shot-command-left button,
+.gamegrid>.shot-command-3p button{
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:44px;
+  padding:5px 2px;
+  font-size:clamp(9px,1vw,13px);
+  line-height:1.15;
+  white-space:normal;
+}
+.gamegrid>.tools{
+  grid-column:1/-1!important;
+  grid-row:3!important;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:0;
+}
+@media(max-width:900px) and (orientation:landscape){
+  .gamegrid{
+    grid-template-columns:minmax(88px,.82fr) 58px minmax(0,3.8fr) 58px minmax(88px,.82fr)!important;
+    gap:4px;
+  }
+  .gamegrid>.commands{gap:4px!important}
+  .gamegrid>.commands button{
+    flex:0 1 92px!important;
+    min-width:72px!important;
+    padding:7px 3px;
+    font-size:9px;
+  }
+  .gamegrid>.shot-command-left,
+  .gamegrid>.shot-command-3p{gap:4px}
+  .gamegrid>.shot-command-left button,
+  .gamegrid>.shot-command-3p button{
+    min-height:38px;
+    padding:3px 1px;
+    font-size:9px;
+  }
+}
+@media(max-width:700px) and (orientation:portrait){
+  .gamegrid{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    grid-template-rows:auto auto auto auto auto;
+    gap:5px;
+  }
+  .gamegrid>.commands{
+    grid-column:1/-1!important;
+    grid-row:1!important;
+    gap:4px!important;
+  }
+  .gamegrid>.commands button{
+    flex:0 1 calc(25% - 4px)!important;
+    min-width:0!important;
+    max-width:110px;
+    padding:8px 2px;
+    font-size:10px;
+  }
+  .gamegrid>.playerpanel.home{
+    grid-column:1!important;
+    grid-row:2!important;
+  }
+  .gamegrid>.playerpanel.away{
+    grid-column:2!important;
+    grid-row:2!important;
+  }
+  .gamegrid>.court{
+    grid-column:1/-1!important;
+    grid-row:3!important;
+    width:100%;
+    max-width:none;
+  }
+  .gamegrid>.shot-command-left{
+    grid-column:1!important;
+    grid-row:4!important;
+    flex-direction:row;
+    justify-content:center;
+    padding:3px 0;
+  }
+  .gamegrid>.shot-command-3p{
+    grid-column:2!important;
+    grid-row:4!important;
+    flex-direction:row;
+    justify-content:center;
+    padding:3px 0;
+  }
+  .gamegrid>.shot-command-left button,
+  .gamegrid>.shot-command-3p button{
+    width:auto;
+    flex:1;
+    max-width:160px;
+    min-height:38px;
+  }
+  .gamegrid>.tools{
+    grid-column:1/-1!important;
+    grid-row:5!important;
+    display:flex;
+    flex-wrap:wrap;
+  }
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
