@@ -1363,6 +1363,46 @@ body:has(#setup:not(.hidden))::before {
  .gamegrid .shot-command-left button,.gamegrid .shot-command-3p button{width:auto;flex:1;max-width:160px;min-height:38px}
 }
 
+
+/* Center the general record commands (REB, AST, STL, BLK, FOUL, TO, substitution). */
+.gamegrid>.commands{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center;
+  flex-wrap:wrap;
+  width:100%;
+  margin:0 auto!important;
+  gap:6px!important;
+}
+.gamegrid>.commands button{
+  flex:0 1 108px!important;
+  width:auto;
+  min-width:82px!important;
+  max-width:132px;
+  white-space:nowrap;
+  text-align:center;
+}
+@media(max-width:900px) and (orientation:landscape){
+  .gamegrid>.commands{gap:4px!important}
+  .gamegrid>.commands button{
+    flex:0 1 92px!important;
+    min-width:72px!important;
+    padding:7px 3px;
+  }
+}
+@media(max-width:700px) and (orientation:portrait){
+  .gamegrid>.commands{
+    justify-content:center!important;
+    gap:4px!important;
+  }
+  .gamegrid>.commands button{
+    flex:0 1 calc(25% - 4px)!important;
+    min-width:0!important;
+    max-width:110px;
+    padding:8px 2px;
+  }
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
