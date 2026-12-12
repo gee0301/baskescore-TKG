@@ -1150,12 +1150,12 @@ body:has(#setup:not(.hidden))::before {
 .scoreline{display:flex;align-items:center;justify-content:center;gap:9px}
 .score-arrow{padding:3px 10px;font-size:clamp(20px,3vw,30px);font-weight:900;line-height:1;border-radius:8px;background:#e8eef6;color:#17324f}
 .current-quarter{display:inline-block;margin-top:5px;padding:4px 24px 4px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#eef3f9;color:#17324f;font-size:20px;font-weight:900;text-align:center}
-.court-record-layout{display:grid;grid-template-columns:minmax(54px,.16fr) minmax(0,1fr) minmax(54px,.16fr);gap:5px;align-items:stretch;background:#e9bd78;border-radius:6px;padding:5px}
+.court-record-layout{display:grid;grid-template-columns:clamp(58px,6vw,82px) minmax(0,1fr) clamp(58px,6vw,82px);gap:5px;align-items:stretch;background:#e9bd78;border-radius:6px;padding:5px}
 .shot-command-side{display:flex;flex-direction:column;justify-content:space-evenly;gap:6px;min-width:0}
 .shot-command-side button{width:100%;min-height:42px;padding:5px 2px;font-size:clamp(10px,1vw,14px);font-weight:900;white-space:normal;line-height:1.15}
-.court-record-layout #shotCourt{min-width:0;width:100%;align-self:center}
-@media(max-width:700px) and (orientation:portrait){.court-record-layout{grid-template-columns:58px minmax(0,1fr) 58px;gap:3px;padding:3px}.shot-command-side{gap:4px}.shot-command-side button{font-size:9px;min-height:38px;padding:3px 1px}.current-quarter{font-size:16px;padding:3px 18px 3px 7px}.score-arrow{padding:3px 7px}}
-@media(max-width:900px) and (orientation:landscape){.court-record-layout{grid-template-columns:62px minmax(0,1fr) 62px;gap:3px;padding:3px}.shot-command-side button{font-size:10px;min-height:36px;padding:3px 1px}}
+.court-record-layout #shotCourt{min-width:0;width:100%;max-width:none;height:auto;align-self:center}
+@media(max-width:700px) and (orientation:portrait){.court-record-layout{grid-template-columns:44px minmax(0,1fr) 44px;gap:3px;padding:3px}.shot-command-side{gap:4px}.shot-command-side button{font-size:9px;min-height:38px;padding:3px 1px}.current-quarter{font-size:16px;padding:3px 18px 3px 7px}.score-arrow{padding:3px 7px}}
+@media(max-width:900px) and (orientation:landscape){.court-record-layout{grid-template-columns:50px minmax(0,1fr) 50px;gap:3px;padding:3px}.shot-command-side button{font-size:10px;min-height:36px;padding:3px 1px}}
 
 /* Match setup: prevent even slight horizontal scrolling on phones/tablets. */
 #setup:not(.hidden) {
