@@ -1569,6 +1569,79 @@ body:has(#setup:not(.hidden))::before {
   }
 }
 
+
+/* Keep shot commands beside the five on-court players, never beside the bench. */
+.gamegrid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,3.8fr) minmax(0,1fr)!important;
+ grid-template-rows:auto auto auto!important;
+ align-items:stretch;
+ gap:6px;
+}
+.gamegrid>.commands{grid-column:1/-1!important;grid-row:1!important}
+.gamegrid>.playerpanel.home{grid-column:1!important;grid-row:2!important;min-width:0}
+.gamegrid>.court{grid-column:2!important;grid-row:2!important;min-width:0}
+.gamegrid>.playerpanel.away{grid-column:3!important;grid-row:2!important;min-width:0}
+.gamegrid>.tools{grid-column:1/-1!important;grid-row:3!important}
+.playerpanel-main{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 58px;
+ align-items:stretch;
+ gap:4px;
+ min-width:0;
+}
+.playerpanel-main .playergrid{
+ grid-template-columns:minmax(0,1fr)!important;
+ align-content:start;
+ min-width:0;
+}
+.playerpanel-main .shot-command-side{
+ display:flex!important;
+ flex-direction:column;
+ justify-content:space-evenly;
+ align-items:stretch;
+ gap:5px;
+ min-width:0;
+ padding:4px 0;
+}
+.playerpanel-main .shot-command-side button{
+ display:block;
+ width:100%;
+ min-width:0;
+ min-height:40px;
+ padding:4px 1px;
+ font-size:clamp(9px,1vw,12px);
+ line-height:1.1;
+ white-space:normal;
+}
+.playerpanel-main.away-main{
+ grid-template-columns:58px minmax(0,1fr);
+}
+.playerpanel .bench{grid-column:1/-1}
+@media(max-width:900px) and (orientation:landscape){
+ .gamegrid{grid-template-columns:minmax(0,1fr) minmax(0,3.6fr) minmax(0,1fr)!important;gap:4px}
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 50px;gap:3px}
+ .playerpanel-main.away-main{grid-template-columns:50px minmax(0,1fr)}
+ .playerpanel-main .shot-command-side{gap:3px}
+ .playerpanel-main .shot-command-side button{min-height:36px;font-size:9px;padding:3px 1px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .gamegrid{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  grid-template-rows:auto auto auto auto!important;
+  gap:5px;
+ }
+ .gamegrid>.commands{grid-column:1/-1!important;grid-row:1!important}
+ .gamegrid>.playerpanel.home{grid-column:1!important;grid-row:2!important}
+ .gamegrid>.playerpanel.away{grid-column:2!important;grid-row:2!important}
+ .gamegrid>.court{grid-column:1/-1!important;grid-row:3!important;width:100%;max-width:none}
+ .gamegrid>.tools{grid-column:1/-1!important;grid-row:4!important}
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 44px;gap:2px}
+ .playerpanel-main.away-main{grid-template-columns:44px minmax(0,1fr)}
+ .playerpanel-main .shot-command-side{gap:3px}
+ .playerpanel-main .shot-command-side button{min-height:34px;font-size:8px;padding:2px 0}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
@@ -1599,11 +1672,10 @@ body:has(#setup:not(.hidden))::before {
 
 <div class="gamegrid">
 <div class="commands"><button class="c-reb" data-cmd="reb">REB</button><button class="c-ast" data-cmd="ast">AST</button><button class="c-def" data-cmd="stl">STL</button><button class="c-def" data-cmd="blk">BLK</button><button class="c-foul" data-cmd="foul">FOUL</button><button class="c-to" data-cmd="to">TO</button><button data-cmd="sub">選手交代</button></div>
-<div class="playerpanel home"><h3 class="home-bg" id="homePanelTitle">自チーム｜コート上</h3><div class="playergrid" id="homeCourt"></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="homeBench"></div></div></div>
-<div class="shot-command-side shot-command-left"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="ft">FT</button></div><div class="court"><div class="hint">選手→コマンド、またはコマンド→選手の順で記録できます。シュートはコート位置もタップします。</div><svg id="shotCourt" viewBox="0 0 560 300" role="img" aria-label="フルコート"><defs><linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset=".5" stop-color="#dcae69"/><stop offset="1" stop-color="#efc987"/></linearGradient><pattern id="woodPlanks" width="112" height="30" patternUnits="userSpaceOnUse"><rect width="112" height="30" fill="url(#woodBase)"/><path d="M0 1H112M0 29H112M56 1V15M0 15H56M84 15V29" stroke="#b98243" stroke-opacity=".25" stroke-width="1"/><path d="M7 8H45M65 22H103" stroke="#fff1d2" stroke-opacity=".22" stroke-width="2"/></pattern></defs><rect x="2" y="2" width="556" height="296" fill="#e83e35"/><rect x="10" y="10" width="540" height="280" fill="url(#woodPlanks)" stroke="#fff" stroke-width="2.5"/><g><rect x="12" y="100" width="88" height="100" fill="#ed463b" stroke="#fff" stroke-width="2"/><rect x="460" y="100" width="88" height="100" fill="#1976e8" stroke="#fff" stroke-width="2"/></g><g fill="none" stroke="#fff" stroke-width="2.3"><path d="M280 10V290"/><circle cx="280" cy="150" r="30"/><path d="M10 28H86A130 130 0 0 1 86 272H10"/><path d="M550 28H474A130 130 0 0 0 474 272H550"/><path d="M100 127.5A22.5 22.5 0 0 1 100 172.5M460 127.5A22.5 22.5 0 0 0 460 172.5"/><path d="M24 135V165M536 135V165"/><circle cx="36" cy="150" r="5"/><circle cx="524" cy="150" r="5"/></g><g id="shotMarks"></g></svg></div>
+<div class="playerpanel home"><h3 class="home-bg" id="homePanelTitle">自チーム｜コート上</h3><div class="playerpanel-main home-main"><div class="playergrid" id="homeCourt"></div><div class="shot-command-side shot-command-left"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="ft">FT</button></div></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="homeBench"></div></div></div><div class="court"><div class="hint">選手→コマンド、またはコマンド→選手の順で記録できます。シュートはコート位置もタップします。</div><svg id="shotCourt" viewBox="0 0 560 300" role="img" aria-label="フルコート"><defs><linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset=".5" stop-color="#dcae69"/><stop offset="1" stop-color="#efc987"/></linearGradient><pattern id="woodPlanks" width="112" height="30" patternUnits="userSpaceOnUse"><rect width="112" height="30" fill="url(#woodBase)"/><path d="M0 1H112M0 29H112M56 1V15M0 15H56M84 15V29" stroke="#b98243" stroke-opacity=".25" stroke-width="1"/><path d="M7 8H45M65 22H103" stroke="#fff1d2" stroke-opacity=".22" stroke-width="2"/></pattern></defs><rect x="2" y="2" width="556" height="296" fill="#e83e35"/><rect x="10" y="10" width="540" height="280" fill="url(#woodPlanks)" stroke="#fff" stroke-width="2.5"/><g><rect x="12" y="100" width="88" height="100" fill="#ed463b" stroke="#fff" stroke-width="2"/><rect x="460" y="100" width="88" height="100" fill="#1976e8" stroke="#fff" stroke-width="2"/></g><g fill="none" stroke="#fff" stroke-width="2.3"><path d="M280 10V290"/><circle cx="280" cy="150" r="30"/><path d="M10 28H86A130 130 0 0 1 86 272H10"/><path d="M550 28H474A130 130 0 0 0 474 272H550"/><path d="M100 127.5A22.5 22.5 0 0 1 100 172.5M460 127.5A22.5 22.5 0 0 0 460 172.5"/><path d="M24 135V165M536 135V165"/><circle cx="36" cy="150" r="5"/><circle cx="524" cy="150" r="5"/></g><g id="shotMarks"></g></svg></div>
 
 <div class="tools"><button id="addPlayerGame">選手追加</button><button id="history">履歴</button><button id="statsFromGame">スタッツ確認</button><button id="finish">試合終了</button></div>
-<div class="shot-command-side shot-command-3p" aria-label="3ポイントシュート"><button class="c-shot" data-cmd="3in">3P IN</button><button class="c-shot" data-cmd="3out">3P OUT</button></div><div class="playerpanel away"><h3 class="away-bg" id="awayPanelTitle">相手チーム｜コート上</h3><div class="playergrid" id="awayCourt"></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="awayBench"></div></div></div>
+<div class="playerpanel away"><h3 class="away-bg" id="awayPanelTitle">相手チーム｜コート上</h3><div class="playerpanel-main away-main"><div class="shot-command-side shot-command-3p" aria-label="3ポイントシュート"><button class="c-shot" data-cmd="3in">3P IN</button><button class="c-shot" data-cmd="3out">3P OUT</button></div><div class="playergrid" id="awayCourt"></div></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="awayBench"></div></div></div>
 </div>
 <div class="muted" id="selectionLabel" style="margin:8px 0">選手未選択</div><div class="log" id="recentLog">このQの記録がここに表示されます。</div>
 </section>
