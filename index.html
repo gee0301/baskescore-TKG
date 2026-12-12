@@ -2051,6 +2051,46 @@ body:has(#setup:not(.hidden))::before {
  .gamegrid .playerpanel-main>.shot-command-side button{font-size:9px!important;padding:5px 1px!important}
 }
 
+
+/* Align the five on-court player rows exactly with the top and bottom lines of the center court. */
+.gamegrid .playerpanel-main{
+ grid-template-rows:minmax(0,1fr)!important;
+ min-height:0!important;
+ box-sizing:border-box!important;
+}
+.gamegrid .playerpanel-main>.playergrid,
+.gamegrid .playerpanel-main>.shot-command-side{
+ min-height:0!important;
+ height:100%!important;
+ box-sizing:border-box!important;
+}
+.gamegrid .playerpanel-main>.playergrid{
+ grid-template-rows:repeat(5,minmax(0,1fr))!important;
+ align-content:stretch!important;
+}
+.gamegrid .playerpanel-main.home-main>.shot-command-left{
+ grid-template-rows:repeat(3,minmax(0,1fr))!important;
+}
+.gamegrid .playerpanel-main.away-main>.shot-command-3p{
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+}
+.gamegrid .playerpanel-main>.shot-command-side button{
+ min-height:0!important;
+ height:100%!important;
+}
+@media(max-width:700px) and (orientation:portrait){
+ .gamegrid .playerpanel-main{
+  height:auto!important;
+  min-height:390px!important;
+  margin-top:0!important;
+ }
+ .gamegrid .playerpanel-main>.playergrid,
+ .gamegrid .playerpanel-main>.shot-command-side{
+  min-height:390px!important;
+  height:390px!important;
+ }
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
@@ -2277,5 +2317,52 @@ combinedShotChartsPage()
 const notice=$('exportNotice');if(notice){notice.textContent='画像を保存しました（'+files.length+'枚）';notice.classList.remove('hidden');setTimeout(()=>notice.classList.add('hidden'),3500)}
 }
 $('exportAll').onclick=exportPng;$('exportStats').onclick=exportPng;
+
+/* Dynamically match the player-and-shot-command columns to the center court's visible height and vertical position. */
+function alignPlayerPanelsWithCourt(){
+ const courtSvg=$('shotCourt');
+ if(!courtSvg)return;
+ const landscape=window.matchMedia('(orientation: landscape)').matches;
+ const panels=[
+  $('homeCourt')?.closest('.playerpanel-main'),
+  $('awayCourt')?.closest('.playerpanel-main')
+ ].filter(Boolean);
+ if(!landscape){
+  panels.forEach(panel=>{
+   panel.style.marginTop='0px';
+   panel.style.height='390px';
+   panel.style.minHeight='390px';
+  });
+  return;
+ }
+ const courtRect=courtSvg.getBoundingClientRect();
+ if(!courtRect.height||!courtRect.width)return;
+ panels.forEach(panel=>{
+  const panelRect=panel.getBoundingClientRect();
+  const currentMargin=parseFloat(getComputedStyle(panel).marginTop)||0;
+  const offset=courtRect.top-panelRect.top;
+  panel.style.marginTop=(currentMargin+offset)+'px';
+  panel.style.height=courtRect.height+'px';
+  panel.style.minHeight='0px';
+ });
+}
+let alignFrame=0;
+function schedulePlayerCourtAlignment(){
+ if(alignFrame)cancelAnimationFrame(alignFrame);
+ alignFrame=requestAnimationFrame(()=>{
+  alignFrame=0;
+  alignPlayerPanelsWithCourt();
+ });
+}
+schedulePlayerCourtAlignment();
+window.addEventListener('resize',schedulePlayerCourtAlignment);
+window.addEventListener('orientationchange',()=>setTimeout(schedulePlayerCourtAlignment,100));
+window.addEventListener('load',schedulePlayerCourtAlignment);
+if(window.ResizeObserver){
+ const courtObserver=new ResizeObserver(schedulePlayerCourtAlignment);
+ const courtSvg=$('shotCourt');
+ if(courtSvg)courtObserver.observe(courtSvg);
+}
+
 })();
 </script></body></html>
