@@ -1876,6 +1876,84 @@ body:has(#setup:not(.hidden))::before {
  }
 }
 
+
+/* Larger shot-command panels aligned to the full height of the five on-court players. */
+.gamegrid{
+ grid-template-columns:minmax(132px,1fr) minmax(0,3.8fr) minmax(132px,1fr)!important;
+}
+.playerpanel-main{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 78px!important;
+ align-items:stretch!important;
+ gap:6px!important;
+ min-width:0;
+}
+.playerpanel-main.away-main{
+ grid-template-columns:78px minmax(0,1fr)!important;
+}
+.playerpanel-main>.playergrid{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(5,minmax(0,1fr))!important;
+ align-content:stretch!important;
+ align-items:stretch!important;
+ gap:4px!important;
+ min-width:0;
+ min-height:0;
+ height:100%;
+ padding:5px 2px!important;
+}
+.playerpanel-main>.playergrid>.player{
+ display:flex!important;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-height:0;
+ gap:1px;
+}
+.playerpanel-main>.shot-command-side{
+ display:grid!important;
+ grid-template-rows:repeat(3,minmax(0,1fr))!important;
+ align-items:stretch!important;
+ justify-content:stretch!important;
+ gap:6px!important;
+ min-width:0;
+ min-height:0;
+ height:100%;
+ padding:5px 0!important;
+}
+.playerpanel-main.away-main>.shot-command-side{
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+}
+.playerpanel-main>.shot-command-side button{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ width:100%!important;
+ height:100%!important;
+ min-height:48px!important;
+ padding:5px 3px!important;
+ border-radius:9px!important;
+ font-size:clamp(11px,1.15vw,14px)!important;
+ font-weight:950!important;
+ line-height:1.15;
+ white-space:normal;
+}
+@media(max-width:900px) and (orientation:landscape){
+ .gamegrid{grid-template-columns:minmax(118px,1fr) minmax(0,3.6fr) minmax(118px,1fr)!important}
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 68px!important;gap:4px!important}
+ .playerpanel-main.away-main{grid-template-columns:68px minmax(0,1fr)!important}
+ .playerpanel-main>.shot-command-side{gap:4px!important}
+ .playerpanel-main>.shot-command-side button{min-height:42px!important;font-size:10px!important;padding:3px 2px!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .gamegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 60px!important;gap:3px!important}
+ .playerpanel-main.away-main{grid-template-columns:60px minmax(0,1fr)!important}
+ .playerpanel-main>.shot-command-side{gap:3px!important;padding:3px 0!important}
+ .playerpanel-main>.shot-command-side button{min-height:38px!important;font-size:9px!important;padding:2px 1px!important}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
