@@ -1258,14 +1258,15 @@ body:has(#setup:not(.hidden))::before {
 
 /* 3P commands sit beside the opponent team; 2P and FT remain beside the court. */
 .gamegrid{
-  grid-template-columns:minmax(68px,.58fr) minmax(0,3.35fr) 58px minmax(68px,.58fr)!important;
+  grid-template-columns:minmax(112px,.72fr) 74px minmax(0,3.4fr) 74px minmax(112px,.72fr)!important;
   gap:6px;
   align-items:stretch;
 }
 .gamegrid .playerpanel.home{grid-column:1;grid-row:2}
-.gamegrid .court{grid-column:2;grid-row:2}
+.gamegrid .shot-command-left{grid-column:2;grid-row:2}
+.gamegrid .court{grid-column:3;grid-row:2}
 .gamegrid .shot-command-3p{
-  grid-column:3;grid-row:2;
+  grid-column:4;grid-row:2;
   display:flex;flex-direction:column;justify-content:space-evenly;
   align-items:stretch;gap:6px;min-width:0;
   padding:5px 0;
@@ -1275,7 +1276,7 @@ body:has(#setup:not(.hidden))::before {
   padding:5px 2px;font-size:clamp(9px,1vw,13px);
   line-height:1.15;white-space:normal;
 }
-.gamegrid .playerpanel.away{grid-column:4;grid-row:2}
+.gamegrid .playerpanel.away{grid-column:5;grid-row:2}
 .court-record-layout{
   display:grid!important;
   grid-template-columns:clamp(58px,7vw,84px) minmax(0,1fr)!important;
@@ -1292,9 +1293,11 @@ body:has(#setup:not(.hidden))::before {
 }
 @media(max-width:900px) and (orientation:landscape){
   .gamegrid{
-    grid-template-columns:minmax(62px,.52fr) minmax(0,3.2fr) 52px minmax(62px,.52fr)!important;
+    grid-template-columns:minmax(75px,.55fr) 58px minmax(0,3.6fr) 58px minmax(75px,.55fr)!important;
     gap:4px;
   }
+  .gamegrid .shot-command-left{gap:4px}
+  .gamegrid .shot-command-left button{min-height:38px;font-size:9px;padding:3px 1px}
   .gamegrid .shot-command-3p{gap:4px}
   .gamegrid .shot-command-3p button{min-height:38px;font-size:9px;padding:3px 1px}
   .court-record-layout{grid-template-columns:50px minmax(0,1fr)!important;gap:4px;padding:3px}
@@ -1306,14 +1309,56 @@ body:has(#setup:not(.hidden))::before {
   .gamegrid .playerpanel.home{grid-column:1;grid-row:2}
   .gamegrid .playerpanel.away{grid-column:2;grid-row:2}
   .gamegrid .court{grid-column:1/-1;grid-row:3;width:100%;max-width:none}
+  .gamegrid .shot-command-left{grid-column:1;grid-row:4;flex-direction:row;justify-content:center}
+  .gamegrid .shot-command-3p{grid-column:2;grid-row:4;flex-direction:row;justify-content:center}
   .gamegrid .shot-command-3p{
     grid-column:1/-1;grid-row:4;
     flex-direction:row;justify-content:center;padding:3px 0;
   }
-  .gamegrid .shot-command-3p button{width:auto;flex:1;max-width:160px;min-height:38px}
+  .gamegrid .shot-command-left button,.gamegrid .shot-command-3p button{width:auto;flex:1;max-width:160px;min-height:38px}
   .court-record-layout{grid-template-columns:44px minmax(0,1fr)!important;gap:3px;padding:3px}
   .court-record-layout .shot-command-left{gap:4px}
   .court-record-layout .shot-command-left button{font-size:9px;min-height:38px;padding:3px 1px}
+}
+
+
+/* Balanced mirrored shot-command columns around the original central court. */
+.gamegrid{
+  grid-template-columns:minmax(112px,.72fr) 74px minmax(0,3.4fr) 74px minmax(112px,.72fr)!important;
+  align-items:stretch;
+  gap:6px;
+}
+.gamegrid>.commands{grid-column:1/-1;grid-row:1}
+.gamegrid .playerpanel.home{grid-column:1;grid-row:2}
+.gamegrid .shot-command-left{grid-column:2;grid-row:2}
+.gamegrid .court{grid-column:3;grid-row:2;min-width:0}
+.gamegrid .shot-command-3p{grid-column:4;grid-row:2}
+.gamegrid .playerpanel.away{grid-column:5;grid-row:2}
+.gamegrid .shot-command-left,
+.gamegrid .shot-command-3p{
+ display:flex;flex-direction:column;justify-content:space-evenly;
+ align-items:stretch;gap:6px;min-width:0;padding:5px 0;
+}
+.gamegrid .shot-command-left button,
+.gamegrid .shot-command-3p button{
+ width:100%;min-width:0;min-height:44px;padding:5px 2px;
+ font-size:clamp(9px,1vw,13px);line-height:1.15;white-space:normal;
+}
+.gamegrid .court .hint{margin-bottom:4px}
+.gamegrid .court #shotCourt{display:block;width:100%;max-height:none!important;height:auto}
+@media(max-width:900px) and (orientation:landscape){
+ .gamegrid{grid-template-columns:minmax(75px,.55fr) 58px minmax(0,3.6fr) 58px minmax(75px,.55fr)!important;gap:5px}
+ .gamegrid .shot-command-left,.gamegrid .shot-command-3p{gap:4px}
+ .gamegrid .shot-command-left button,.gamegrid .shot-command-3p button{min-height:38px;font-size:9px;padding:3px 1px}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .gamegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto}
+ .gamegrid .playerpanel.home{grid-column:1;grid-row:2}
+ .gamegrid .playerpanel.away{grid-column:2;grid-row:2}
+ .gamegrid .court{grid-column:1/-1;grid-row:3;width:100%;max-width:none}
+ .gamegrid .shot-command-left{grid-column:1;grid-row:4;flex-direction:row;justify-content:center}
+ .gamegrid .shot-command-3p{grid-column:2;grid-row:4;flex-direction:row;justify-content:center}
+ .gamegrid .shot-command-left button,.gamegrid .shot-command-3p button{width:auto;flex:1;max-width:160px;min-height:38px}
 }
 
 </style></head><body>
@@ -1347,7 +1392,7 @@ body:has(#setup:not(.hidden))::before {
 <div class="gamegrid">
 <div class="commands"><button class="c-reb" data-cmd="reb">REB</button><button class="c-ast" data-cmd="ast">AST</button><button class="c-def" data-cmd="stl">STL</button><button class="c-def" data-cmd="blk">BLK</button><button class="c-foul" data-cmd="foul">FOUL</button><button class="c-to" data-cmd="to">TO</button><button data-cmd="sub">選手交代</button></div>
 <div class="playerpanel home"><h3 class="home-bg" id="homePanelTitle">自チーム｜コート上</h3><div class="playergrid" id="homeCourt"></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="homeBench"></div></div></div>
-<div class="court"><div class="hint">選手→コマンド、またはコマンド→選手の順で記録できます。シュートはコート位置もタップします。</div><div class="court-record-layout"><div class="shot-command-side shot-command-left"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="ft">FT</button></div><svg id="shotCourt" viewBox="0 0 560 300" role="img" aria-label="フルコート"><defs><linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset=".5" stop-color="#dcae69"/><stop offset="1" stop-color="#efc987"/></linearGradient><pattern id="woodPlanks" width="112" height="30" patternUnits="userSpaceOnUse"><rect width="112" height="30" fill="url(#woodBase)"/><path d="M0 1H112M0 29H112M56 1V15M0 15H56M84 15V29" stroke="#b98243" stroke-opacity=".25" stroke-width="1"/><path d="M7 8H45M65 22H103" stroke="#fff1d2" stroke-opacity=".22" stroke-width="2"/></pattern></defs><rect x="2" y="2" width="556" height="296" fill="#e83e35"/><rect x="10" y="10" width="540" height="280" fill="url(#woodPlanks)" stroke="#fff" stroke-width="2.5"/><g><rect x="12" y="100" width="88" height="100" fill="#ed463b" stroke="#fff" stroke-width="2"/><rect x="460" y="100" width="88" height="100" fill="#1976e8" stroke="#fff" stroke-width="2"/></g><g fill="none" stroke="#fff" stroke-width="2.3"><path d="M280 10V290"/><circle cx="280" cy="150" r="30"/><path d="M10 28H86A130 130 0 0 1 86 272H10"/><path d="M550 28H474A130 130 0 0 0 474 272H550"/><path d="M100 127.5A22.5 22.5 0 0 1 100 172.5M460 127.5A22.5 22.5 0 0 0 460 172.5"/><path d="M24 135V165M536 135V165"/><circle cx="36" cy="150" r="5"/><circle cx="524" cy="150" r="5"/></g><g id="shotMarks"></g></svg></div>
+<div class="shot-command-side shot-command-left"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="ft">FT</button></div><div class="court"><div class="hint">選手→コマンド、またはコマンド→選手の順で記録できます。シュートはコート位置もタップします。</div><svg id="shotCourt" viewBox="0 0 560 300" role="img" aria-label="フルコート"><defs><linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset=".5" stop-color="#dcae69"/><stop offset="1" stop-color="#efc987"/></linearGradient><pattern id="woodPlanks" width="112" height="30" patternUnits="userSpaceOnUse"><rect width="112" height="30" fill="url(#woodBase)"/><path d="M0 1H112M0 29H112M56 1V15M0 15H56M84 15V29" stroke="#b98243" stroke-opacity=".25" stroke-width="1"/><path d="M7 8H45M65 22H103" stroke="#fff1d2" stroke-opacity=".22" stroke-width="2"/></pattern></defs><rect x="2" y="2" width="556" height="296" fill="#e83e35"/><rect x="10" y="10" width="540" height="280" fill="url(#woodPlanks)" stroke="#fff" stroke-width="2.5"/><g><rect x="12" y="100" width="88" height="100" fill="#ed463b" stroke="#fff" stroke-width="2"/><rect x="460" y="100" width="88" height="100" fill="#1976e8" stroke="#fff" stroke-width="2"/></g><g fill="none" stroke="#fff" stroke-width="2.3"><path d="M280 10V290"/><circle cx="280" cy="150" r="30"/><path d="M10 28H86A130 130 0 0 1 86 272H10"/><path d="M550 28H474A130 130 0 0 0 474 272H550"/><path d="M100 127.5A22.5 22.5 0 0 1 100 172.5M460 127.5A22.5 22.5 0 0 0 460 172.5"/><path d="M24 135V165M536 135V165"/><circle cx="36" cy="150" r="5"/><circle cx="524" cy="150" r="5"/></g><g id="shotMarks"></g></svg></div>
 
 <div class="tools"><button id="addPlayerGame">選手追加</button><button id="history">履歴</button><button id="statsFromGame">スタッツ確認</button><button id="finish">試合終了</button></div>
 </div>
