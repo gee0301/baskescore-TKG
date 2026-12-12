@@ -1729,6 +1729,106 @@ body:has(#setup:not(.hidden))::before {
  .scorecenter .qline{font-size:8px}
 }
 
+
+/* Shot command columns: three equal bands for home 2P/FT, two equal bands for away 3P. */
+.playerpanel-main{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) clamp(58px,6vw,78px)!important;
+ align-items:stretch!important;
+ gap:4px!important;
+}
+.playerpanel-main.away-main{
+ grid-template-columns:clamp(58px,6vw,78px) minmax(0,1fr)!important;
+}
+.playerpanel-main .playergrid{
+ display:flex!important;
+ flex-direction:column;
+ justify-content:space-between;
+ min-height:0;
+ height:100%;
+}
+.playerpanel-main .playergrid>.player{
+ flex:1 1 0;
+ min-height:0;
+ justify-content:center;
+}
+.playerpanel-main .shot-command-side{
+ display:grid!important;
+ grid-template-rows:repeat(3,minmax(0,1fr));
+ align-items:stretch;
+ justify-content:stretch;
+ gap:5px!important;
+ min-height:0;
+ height:100%;
+ padding:6px 0!important;
+}
+.playerpanel-main.away-main .shot-command-side{
+ grid-template-rows:repeat(2,minmax(0,1fr));
+}
+.playerpanel-main .shot-command-side button{
+ width:100%!important;
+ height:100%;
+ min-height:0!important;
+ padding:4px 2px!important;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:clamp(9px,1vw,13px)!important;
+ line-height:1.1;
+ white-space:normal;
+}
+.scoreline{
+ display:flex!important;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(5px,.9vw,12px)!important;
+ white-space:nowrap;
+}
+.scoreline>span:not(.score-separator){
+ font-size:clamp(34px,3.2vw,46px)!important;
+ font-weight:950;
+ line-height:1;
+ font-variant-numeric:tabular-nums;
+}
+.score-separator{font-size:clamp(22px,2vw,30px);font-weight:800}
+.score-arrow{
+ width:clamp(34px,3.5vw,48px)!important;
+ height:clamp(34px,3.5vw,44px)!important;
+ min-width:clamp(34px,3.5vw,48px)!important;
+ padding:2px!important;
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+ border:2px solid transparent!important;
+ border-radius:9px!important;
+ font-size:clamp(20px,2.2vw,30px)!important;
+ line-height:1;
+ background:#e8eef6!important;
+ color:#64748b!important;
+}
+.score-arrow.selected{
+ background:#173b63!important;
+ color:white!important;
+ border-color:#f5c542!important;
+ box-shadow:0 0 0 2px #f5c54255;
+}
+@media(max-width:900px) and (orientation:landscape){
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 50px!important}
+ .playerpanel-main.away-main{grid-template-columns:50px minmax(0,1fr)!important}
+ .playerpanel-main .shot-command-side{gap:3px!important}
+ .playerpanel-main .shot-command-side button{font-size:9px!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .playerpanel-main{grid-template-columns:minmax(0,1fr) 44px!important}
+ .playerpanel-main.away-main{grid-template-columns:44px minmax(0,1fr)!important}
+ .playerpanel-main .shot-command-side{gap:3px!important}
+ .playerpanel-main .shot-command-side button{font-size:8px!important}
+ .scoreline{gap:3px!important}
+ .scoreline>span:not(.score-separator){font-size:clamp(23px,6vw,32px)!important}
+ .score-separator{font-size:18px}
+ .score-arrow{width:30px!important;height:32px!important;min-width:30px!important;font-size:18px!important}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
@@ -1755,7 +1855,7 @@ body:has(#setup:not(.hidden))::before {
 </section>
 <section id="lineup" class="panel hidden"><h2 class="title">スターティングメンバー</h2><p class="muted">各チーム5名を選択してください。背番号を押して選択・解除します。</p><div class="grid2"><div><h3 id="lineHomeTitle" style="color:var(--red)">自チーム</h3><div class="chips" id="lineHome"></div></div><div><h3 id="lineAwayTitle" style="color:var(--blue)">相手チーム</h3><div class="chips" id="lineAway"></div></div></div><div class="modalactions"><button id="lineBack">戻る</button><button class="primary" id="lineConfirm">試合開始</button></div></section>
 <section id="game" class="panel hidden">
-<div class="scoreboard"><div class="team-head home-bg"><strong id="gameHomeName">自チーム</strong><div class="team-under"><button id="timeoutHome">TO 0</button><span id="teamFoulsHome">チームファウル 0</span></div></div><div class="scorecenter"><div class="scoreline"><span id="scoreHome" style="color:var(--red)">0</span> - <span id="scoreAway" style="color:var(--blue)">0</span><button id="arrow" class="score-arrow" aria-label="攻撃方向を切り替え">→</button></div><select class="current-quarter" id="currentQ" aria-label="クォーターを選択"><option value="1">1Q</option><option value="2">2Q</option><option value="3">3Q</option><option value="4">4Q</option></select><div class="qline" id="qScores"></div></div><div class="team-head away-bg"><strong id="gameAwayName">相手チーム</strong><div class="team-under"><button id="timeoutAway">TO 0</button><span id="teamFoulsAway">チームファウル 0</span></div></div></div>
+<div class="scoreboard"><div class="team-head home-bg"><strong id="gameHomeName">自チーム</strong><div class="team-under"><button id="timeoutHome">TO 0</button><span id="teamFoulsHome">チームファウル 0</span></div></div><div class="scorecenter"><div class="scoreline"><button id="arrowLeft" class="score-arrow" data-direction="-1" aria-label="左方向を選択">←</button><span id="scoreHome" style="color:var(--red)">0</span><span class="score-separator">-</span><span id="scoreAway" style="color:var(--blue)">0</span><button id="arrowRight" class="score-arrow" data-direction="1" aria-label="右方向を選択">→</button></div><select class="current-quarter" id="currentQ" aria-label="クォーターを選択"><option value="1">1Q</option><option value="2">2Q</option><option value="3">3Q</option><option value="4">4Q</option></select><div class="qline" id="qScores"></div></div><div class="team-head away-bg"><strong id="gameAwayName">相手チーム</strong><div class="team-under"><button id="timeoutAway">TO 0</button><span id="teamFoulsAway">チームファウル 0</span></div></div></div>
 
 <div class="gamegrid">
 <div class="commands"><button class="c-reb" data-cmd="reb">REB</button><button class="c-ast" data-cmd="ast">AST</button><button class="c-def" data-cmd="stl">STL</button><button class="c-def" data-cmd="blk">BLK</button><button class="c-foul" data-cmd="foul">FOUL</button><button class="c-to" data-cmd="to">TO</button><button data-cmd="sub">選手交代</button></div>
@@ -1806,7 +1906,7 @@ function score(t,q=null){return state.events.filter(e=>e.t===t&&(!q||e.q===q)).r
 function timeoutCount(t,q=null){return state.events.filter(e=>e.type==='timeout'&&e.t===t&&(!q||e.q===q)).length}
 function teamFoulCount(t,q=state.q){return state.events.filter(e=>e.type==='foul'&&e.t===t&&e.target!=='HC'&&e.target!=='AC'&&e.q===q).length}
 function staffFoulCount(t,staff){return state.events.filter(e=>e.type==='foul'&&e.t===t&&e.target===staff).length}
-function updateGame(){['home','away'].forEach(t=>{$('game'+(t==='home'?'Home':'Away')+'Name').textContent=team(t).name;$(''+t+'PanelTitle').textContent=team(t).name+'｜コート上'});$('scoreHome').textContent=score('home');$('scoreAway').textContent=score('away');$('currentQ').innerHTML=Array.from({length:state.maxQ+1},(_,i)=>'<option value="'+(i+1)+'">'+(i<state.maxQ?qLabel(i+1):qLabel(i+1)+'（追加）')+'</option>').join('');$('currentQ').value=String(state.q);$('qScores').innerHTML=Array.from({length:state.maxQ},(_,i)=>'<span>'+qLabel(i+1)+' '+score('home',i+1)+'-'+score('away',i+1)+'</span>').join('');$('timeoutHome').textContent='TO '+timeoutCount('home');$('timeoutAway').textContent='TO '+timeoutCount('away');$('teamFoulsHome').textContent='チームファウル '+teamFoulCount('home');$('teamFoulsAway').textContent='チームファウル '+teamFoulCount('away');$('arrow').textContent=state.arrow===1?'→':'←';$('recentLog').innerHTML=state.events.filter(e=>e.q===state.q).slice().reverse().map(e=>'<div class="logrow"><span>'+qLabel(e.q)+'｜'+esc(team(e.t).name)+' '+(e.no===null?'':('#'+e.no+'｜'))+esc(eventLabel(e))+'</span><button data-edit="'+e.id+'">修正</button><button class="warn" data-del="'+e.id+'">取消</button></div>').join('')||'このQの記録はありません。';renderGamePlayers();drawShotMarks();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEvent(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEvent(b.dataset.del))}
+function updateGame(){['home','away'].forEach(t=>{$('game'+(t==='home'?'Home':'Away')+'Name').textContent=team(t).name;$(''+t+'PanelTitle').textContent=team(t).name+'｜コート上'});$('scoreHome').textContent=score('home');$('scoreAway').textContent=score('away');$('currentQ').innerHTML=Array.from({length:state.maxQ+1},(_,i)=>'<option value="'+(i+1)+'">'+(i<state.maxQ?qLabel(i+1):qLabel(i+1)+'（追加）')+'</option>').join('');$('currentQ').value=String(state.q);$('qScores').innerHTML=Array.from({length:state.maxQ},(_,i)=>'<span>'+qLabel(i+1)+' '+score('home',i+1)+'-'+score('away',i+1)+'</span>').join('');$('timeoutHome').textContent='TO '+timeoutCount('home');$('timeoutAway').textContent='TO '+timeoutCount('away');$('teamFoulsHome').textContent='チームファウル '+teamFoulCount('home');$('teamFoulsAway').textContent='チームファウル '+teamFoulCount('away');$('arrowLeft').classList.toggle('selected',state.arrow===-1);$('arrowRight').classList.toggle('selected',state.arrow===1);$('arrowLeft').setAttribute('aria-pressed',String(state.arrow===-1));$('arrowRight').setAttribute('aria-pressed',String(state.arrow===1));$('recentLog').innerHTML=state.events.filter(e=>e.q===state.q).slice().reverse().map(e=>'<div class="logrow"><span>'+qLabel(e.q)+'｜'+esc(team(e.t).name)+' '+(e.no===null?'':('#'+e.no+'｜'))+esc(eventLabel(e))+'</span><button data-edit="'+e.id+'">修正</button><button class="warn" data-del="'+e.id+'">取消</button></div>').join('')||'このQの記録はありません。';renderGamePlayers();drawShotMarks();document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editEvent(b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>deleteEvent(b.dataset.del))}
 function eventLabel(e){if(e.type==='shot')return e.kind.toUpperCase()+' '+(e.made?'成功':'失敗');if(e.type==='ft')return 'FT '+(e.made?'成功':'失敗');if(e.type==='timeout')return 'タイムアウト '+e.minutes+'分';if(e.type==='sub')return e.changes.map(c=>c.out+' OUT→'+c.in+' IN').join(' / ');if(e.type==='foul')return 'ファウル '+e.kind;if(e.type==='to')return 'TO '+e.kind;if(e.type==='blk')return 'ブロック（相手 #'+e.victim+'）';if(e.type==='reb')return e.kind==='oreb'?'OR':'DR';return ({ast:'アシスト',stl:'スティール'}[e.type]||e.type)}
 function drawShotMarks(){const marks=$('shotMarks');if(marks)marks.innerHTML=''}
 $('shotCourt').onclick=e=>{const svg=e.currentTarget,pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());state.spot={x:Math.max(0,Math.min(1,p.x/560)),y:Math.max(0,Math.min(1,p.y/300))};if(state.pendingShot){const v=state.pendingShot,spot=state.spot;state.pendingShot=null;state.spot=null;addEvent({type:'shot',t:v.t,no:v.no,kind:v.kind,made:v.made,points:v.points,spot});return}drawSpotPreview()};
@@ -1864,7 +1964,7 @@ function subForm(t,emergency){
  draw();
 }
 $('currentQ').onchange=()=>{const next=Number($('currentQ').value);if(next>state.maxQ)state.maxQ=next;if(next>state.q&&next>=3&&state.q<3&&!state.arrowManual)state.arrow=-1;state.q=next;updateGame()};
-$('arrow').onclick=()=>{state.arrow*=-1;state.arrowManual=true;updateGame()};
+['arrowLeft','arrowRight'].forEach(id=>$(id).onclick=()=>{state.arrow=Number($(id).dataset.direction);state.arrowManual=true;updateGame()});
 function timeout(t){modal('タイムアウト｜'+team(t).name,'<div class="field"><label>経過時間（分・1〜10）</label><input id="toMinutes" type="number" min="1" max="10" inputmode="numeric" placeholder="例：3"></div><div class="modalactions"><button id="toCancel">戻る</button><button class="primary" id="toSave">記録</button></div>');$('toCancel').onclick=closeModal;$('toSave').onclick=()=>{let m=Number($('toMinutes').value);if(!Number.isInteger(m)||m<1||m>10){alert('1〜10分で入力してください。');return}let count=timeoutCount(t)+1;if(state.format==='general'&&count>state.timeoutLimit)alert('規定回数を超えています。記録は続行します。');addEvent({type:'timeout',t,no:null,minutes:m});closeModal()}}
 $('timeoutHome').onclick=()=>timeout('home');$('timeoutAway').onclick=()=>timeout('away');
 function editEvent(id){let e=state.events.find(x=>x.id===id);if(!e)return;if(e.type==='shot'||e.type==='ft'){modal('記録修正','<p>結果を変更します。</p><div class="choicegrid"><button data-editmade="1">成功</button><button data-editmade="0">失敗</button></div>');$('modalBody').onclick=ev=>{let b=ev.target.closest('[data-editmade]');if(!b)return;e.made=b.dataset.editmade==='1';if(e.type==='shot'){if(e.made){state.events=state.events.filter(x=>x.parentId!==e.id)}else if(!e.blocked&&!state.events.some(x=>x.parentId===e.id&&x.type==='reb')){closeModal();updateGame();reboundAfterMiss(e.t,e.id);return}}closeModal();updateGame()};return}if(e.type==='timeout'){modal('タイムアウト修正','<div class="field"><label>経過時間（分）</label><input id="editMinutes" type="number" min="1" max="10" value="'+e.minutes+'"></div><button class="primary" id="saveEdit">変更を保存</button>');$('saveEdit').onclick=()=>{let m=Number($('editMinutes').value);if(m<1||m>10)return alert('1〜10分で入力');e.minutes=m;closeModal();updateGame()};return}modal('記録修正','<p>この記録を取り消して、正しい内容を再入力してください。</p><button class="warn" id="editDelete">この記録を取消</button>');$('editDelete').onclick=()=>{deleteEvent(id);closeModal()}}
