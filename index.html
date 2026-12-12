@@ -1981,6 +1981,76 @@ body:has(#setup:not(.hidden))::before {
  .playerpanel-main>.shot-command-side button{min-height:40px!important}
 }
 
+
+/* FIX: keep shot commands INSIDE the player-panel row and enlarge vertically. */
+.gamegrid .playerpanel-main{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 84px!important;
+ grid-template-rows:minmax(420px,1fr)!important;
+ align-items:stretch!important;
+ min-height:420px!important;
+ height:auto!important;
+ gap:6px!important;
+ position:relative;
+}
+.gamegrid .playerpanel-main.home-main>.playergrid#homeCourt{
+ grid-column:1!important;grid-row:1!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(5,minmax(0,1fr))!important;
+ height:100%!important;min-height:420px!important;align-content:stretch!important;
+}
+.gamegrid .playerpanel-main.home-main>.shot-command-left{
+ grid-column:2!important;grid-row:1!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(3,minmax(0,1fr))!important;
+ height:100%!important;min-height:420px!important;
+ margin:0!important;padding:5px 0!important;align-self:stretch!important;gap:6px!important;
+}
+.gamegrid .playerpanel-main.away-main{grid-template-columns:84px minmax(0,1fr)!important}
+.gamegrid .playerpanel-main.away-main>.shot-command-3p{
+ grid-column:1!important;grid-row:1!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;
+ height:100%!important;min-height:420px!important;
+ margin:0!important;padding:5px 0!important;align-self:stretch!important;gap:6px!important;
+}
+.gamegrid .playerpanel-main.away-main>.playergrid#awayCourt{
+ grid-column:2!important;grid-row:1!important;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(5,minmax(0,1fr))!important;
+ height:100%!important;min-height:420px!important;align-content:stretch!important;
+}
+.gamegrid .playerpanel-main>.playergrid>.player{
+ min-height:0!important;height:100%!important;justify-content:center!important;
+}
+.gamegrid .playerpanel-main>.shot-command-side button{
+ width:100%!important;height:100%!important;min-height:0!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:8px 3px!important;font-size:clamp(11px,1.15vw,14px)!important;
+ font-weight:950!important;line-height:1.15;white-space:normal;
+}
+@media(max-width:900px) and (orientation:landscape){
+ .gamegrid .playerpanel-main{grid-template-columns:minmax(0,1fr) 72px!important;grid-template-rows:minmax(360px,1fr)!important;min-height:360px!important}
+ .gamegrid .playerpanel-main.home-main>.playergrid#homeCourt,
+ .gamegrid .playerpanel-main.home-main>.shot-command-left,
+ .gamegrid .playerpanel-main.away-main>.shot-command-3p,
+ .gamegrid .playerpanel-main.away-main>.playergrid#awayCourt{min-height:360px!important}
+ .gamegrid .playerpanel-main.away-main{grid-template-columns:72px minmax(0,1fr)!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .gamegrid .playerpanel-main{grid-template-columns:minmax(0,1fr) 64px!important;grid-template-rows:minmax(390px,1fr)!important;min-height:390px!important}
+ .gamegrid .playerpanel-main.home-main>.playergrid#homeCourt,
+ .gamegrid .playerpanel-main.home-main>.shot-command-left,
+ .gamegrid .playerpanel-main.away-main>.shot-command-3p,
+ .gamegrid .playerpanel-main.away-main>.playergrid#awayCourt{min-height:390px!important}
+ .gamegrid .playerpanel-main.away-main{grid-template-columns:64px minmax(0,1fr)!important}
+ .gamegrid .playerpanel-main>.shot-command-side button{font-size:9px!important;padding:5px 1px!important}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
