@@ -1642,6 +1642,93 @@ body:has(#setup:not(.hidden))::before {
  .playerpanel-main .shot-command-side button{min-height:34px;font-size:8px;padding:2px 0}
 }
 
+
+/* Scoreboard hierarchy: score first, possession arrow beside it, quarter directly below. */
+.scoreboard{
+ grid-template-columns:minmax(0,1fr) clamp(190px,22vw,280px) minmax(0,1fr)!important;
+ gap:10px!important;
+ align-items:center;
+}
+.scorecenter{
+ width:100%;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ justify-content:center;
+ gap:5px;
+}
+.scoreline{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ min-height:48px;
+ white-space:nowrap;
+}
+.scoreline>span{
+ font-size:clamp(36px,3.2vw,46px)!important;
+ font-weight:950;
+ line-height:1;
+ font-variant-numeric:tabular-nums;
+}
+.score-arrow{
+ width:52px;
+ height:46px;
+ min-width:52px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:3px!important;
+ font-size:clamp(25px,2.3vw,34px)!important;
+ line-height:1;
+ border-radius:10px;
+}
+.scorecenter .current-quarter{
+ display:block;
+ width:100%;
+ min-height:42px;
+ margin:0!important;
+ padding:5px 30px 5px 12px!important;
+ font-size:clamp(19px,1.8vw,24px)!important;
+ font-weight:950;
+ text-align:center;
+}
+.scorecenter .qline{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:4px;
+ width:100%;
+ margin:0!important;
+ font-size:clamp(10px,.95vw,13px);
+}
+.scorecenter .qline span{
+ padding:5px 2px;
+ border-radius:6px;
+ text-align:center;
+ white-space:nowrap;
+ font-weight:800;
+}
+@media(max-width:700px){
+ .scoreboard{
+  grid-template-columns:minmax(0,1fr) minmax(126px,.9fr) minmax(0,1fr)!important;
+  gap:4px!important;
+ }
+ .scoreline{gap:5px;min-height:38px}
+ .scoreline>span{font-size:clamp(25px,6vw,34px)!important}
+ .score-arrow{width:38px;height:36px;min-width:38px;font-size:22px!important;border-radius:8px}
+ .scorecenter{gap:4px}
+ .scorecenter .current-quarter{min-height:34px;font-size:16px!important;padding:3px 20px 3px 6px!important}
+ .scorecenter .qline{gap:2px;font-size:9px}
+ .scorecenter .qline span{padding:4px 1px}
+}
+@media(max-width:380px){
+ .scoreboard{grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr)!important}
+ .scoreline>span{font-size:24px!important}
+ .score-arrow{width:32px;height:32px;min-width:32px;font-size:19px!important}
+ .scorecenter .qline{font-size:8px}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
