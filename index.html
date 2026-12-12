@@ -1741,9 +1741,10 @@ body:has(#setup:not(.hidden))::before {
  grid-template-columns:clamp(58px,6vw,78px) minmax(0,1fr)!important;
 }
 .playerpanel-main .playergrid{
- display:flex!important;
- flex-direction:column;
- justify-content:space-between;
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:repeat(5,minmax(0,1fr));
+ align-content:stretch;
  min-height:0;
  height:100%;
 }
