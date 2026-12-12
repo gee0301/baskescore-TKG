@@ -1954,6 +1954,33 @@ body:has(#setup:not(.hidden))::before {
  .playerpanel-main>.shot-command-side button{min-height:38px!important;font-size:9px!important;padding:2px 1px!important}
 }
 
+
+/* Slightly taller shot-command buttons beside the on-court player rows. */
+.playerpanel-main>.shot-command-side{
+ height:calc(100% + 16px)!important;
+ margin-block:-8px!important;
+ padding:3px 0!important;
+ align-self:center!important;
+ box-sizing:border-box;
+}
+.playerpanel-main>.shot-command-side button{
+ min-height:54px!important;
+}
+@media(max-width:900px) and (orientation:landscape){
+ .playerpanel-main>.shot-command-side{
+  height:calc(100% + 12px)!important;
+  margin-block:-6px!important;
+ }
+ .playerpanel-main>.shot-command-side button{min-height:46px!important}
+}
+@media(max-width:700px) and (orientation:portrait){
+ .playerpanel-main>.shot-command-side{
+  height:calc(100% + 8px)!important;
+  margin-block:-4px!important;
+ }
+ .playerpanel-main>.shot-command-side button{min-height:40px!important}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
