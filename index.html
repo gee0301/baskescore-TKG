@@ -2091,6 +2091,20 @@ body:has(#setup:not(.hidden))::before {
  }
 }
 
+
+/* White trim around each player's jersey silhouette. */
+.player .jersey,
+.player.home .jersey,
+.player.away .jersey{
+ filter:
+  drop-shadow(1px 0 0 #fff)
+  drop-shadow(-1px 0 0 #fff)
+  drop-shadow(0 1px 0 #fff)
+  drop-shadow(0 -1px 0 #fff)
+  drop-shadow(1px 1px 0 #fff)
+  drop-shadow(-1px -1px 0 #fff)!important;
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
