@@ -2313,39 +2313,40 @@ drawCourt(x,t,q,bx,by,chartW,chartH);
 save(cv,'シュートチャート_自チーム上_相手チーム下');
 }
 function u12ScoreSheetPage(){
-const W=1800,margin=30,rowH=31,headH=210;
-const periods=Array.from({length:Math.max(4,state.maxQ||4)},(_,i)=>i+1);
-const pct=(m,a)=>a?(m/a*100).toFixed(1)+'%':'—';
-const eventFor=(t,no,q)=>state.events.filter(e=>e.t===t&&e.no===no&&e.q===q);
+const W=1800,margin=30,rowH=31,headH=210,summaryH=66;
+const regulation=[1,2,3,4],periods=Array.from({length:Math.max(4,state.maxQ||4)},(_,i)=>i+1),ots=periods.filter(q=>q>4);
+const pct=(m,a)=>a?(100*m/a).toFixed(1)+'%':'—';
+const evs=(t,q=null)=>state.events.filter(e=>e.t===t&&(q===null||e.q===q));
+const playerEvents=(t,no,q=null)=>state.events.filter(e=>e.t===t&&e.no===no&&(q===null||e.q===q));
+const count=(events,type,kind=null)=>events.filter(e=>e.type===type&&(kind===null||e.kind===kind)).length;
 function participation(t){
+ const subs=evs(t).filter(e=>e.type==='sub');
  let lineup=team(t).court.slice();
- const subs=state.events.filter(e=>e.t===t&&e.type==='sub').slice().reverse();
- for(const ev of subs)for(const c of [...(ev.changes||[])].reverse()){
+ for(const ev of [...subs].reverse())for(const c of [...(ev.changes||[])].reverse()){
   lineup=lineup.filter(n=>n!==Number(c.in));
   if(!lineup.includes(Number(c.out)))lineup.push(Number(c.out));
  }
  const result={};
- for(const q of periods){
-  const active=new Set(lineup);
-  for(const ev of state.events.filter(e=>e.t===t&&e.q===q)){
-   if(ev.type!=='sub')continue;
+ for(const q of regulation){
+  const played=new Set(lineup);
+  for(const ev of subs.filter(e=>e.q===q)){
    for(const c of ev.changes||[]){
     lineup=lineup.filter(n=>n!==Number(c.out));
     if(!lineup.includes(Number(c.in)))lineup.push(Number(c.in));
    }
-   lineup.forEach(n=>active.add(n));
+   lineup.forEach(n=>played.add(n));
   }
-  result[q]=active;
+  result[q]=played;
  }
  return result;
 }
-function playersFor(t){
- const played=participation(t);
- return team(t).roster.filter(p=>periods.some(q=>played[q].has(p.no))||state.events.some(e=>e.t===t&&e.no===p.no));
+const played={home:participation('home'),away:participation('away')};
+function visiblePlayers(t){
+ return team(t).roster.filter(p=>regulation.some(q=>played[t][q].has(p.no))||playerEvents(t,p.no).length||ots.some(q=>playerEvents(t,p.no,q).length));
 }
 function symbols(t,no,q){
- const list=eventFor(t,no,q),out=[];
- for(const e of list){
+ const out=[];
+ for(const e of playerEvents(t,no,q)){
   if(e.type==='shot')out.push(e.kind==='p3'?(e.made?'③':'3'):(e.made?'②':'2'));
   else if(e.type==='ft')out.push(e.made?'①':'1');
   else if(e.type==='ast')out.push('A');
@@ -2362,79 +2363,78 @@ function symbols(t,no,q){
 function drawText(ctx,v,x,y,size=14,bold=false,color='#172538',align='left'){
  ctx.fillStyle=color;ctx.font=(bold?'bold ':'')+size+'px sans-serif';ctx.textAlign=align;ctx.fillText(String(v??''),x,y);
 }
-function drawLine(ctx,x,y,x2,y2,color='#667587'){
- ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=.8;ctx.stroke();
+function line(ctx,x,y,x2,y2){
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle='#667587';ctx.lineWidth=.8;ctx.stroke();
 }
 const cols=[
- {t:'No.',w:55},{t:'選手名',w:145},
- ...periods.map(q=>({t:q+'Q 出場',w:54})),
- {t:'ファウル',w:95},
- ...periods.map(q=>({t:q+'Q 記録',w:190})),
- {t:'得点',w:62},{t:'2P',w:62},{t:'2P%',w:58},{t:'3P',w:62},{t:'3P%',w:58},
- {t:'FT',w:62},{t:'FT%',w:58},{t:'AST',w:48},{t:'REB',w:48},{t:'TO',w:48},
- {t:'D',w:42},{t:'P',w:42},{t:'T',w:42},{t:'STL',w:48},{t:'BLK',w:48}
+ {t:'No.',w:68},{t:'選手名',w:158},
+ ...regulation.map(q=>({t:q+'Q 出場',w:37})),
+ {t:'ファウル',w:108},
+ ...regulation.map(q=>({t:q+'Q 記録',w:224})),
+ {t:'得点',w:75},{t:'2P',w:75},{t:'2P%',w:70},{t:'3P',w:75},{t:'3P%',w:70},
+ {t:'FT',w:75},{t:'FT%',w:70},{t:'AST',w:55},{t:'REB',w:55},{t:'TO',w:55},
+ {t:'D',w:48},{t:'P',w:48},{t:'T',w:48},{t:'STL',w:55}
 ];
-const totalW=cols.reduce((a,c)=>a+c.w,0),scale=(W-2*margin)/totalW;
-const rowPlayers={home:playersFor('home'),away:playersFor('away')};
-const sectionH=t=>112+rowH*(rowPlayers[t].length+1)+66+12;
-const otPeriods=periods.filter(q=>q>4);
-const otRows=otPeriods.reduce((n,q)=>n+['home','away'].reduce((a,t)=>a+team(t).roster.filter(p=>eventFor(t,p.no,q).length).length,0),0);
-const H=headH+sectionH('home')+sectionH('away')+ (otPeriods.length?55+otPeriods.length*65+otRows*20:0)+48;
+const scale=(W-2*margin)/cols.reduce((a,c)=>a+c.w,0);
+const players={home:visiblePlayers('home'),away:visiblePlayers('away')};
+const sectionHeight=t=>108+rowH*(players[t].length+1)+summaryH+10;
+const otRows=ots.reduce((n,q)=>n+['home','away'].reduce((a,t)=>a+team(t).roster.filter(p=>playerEvents(t,p.no,q).length).length,0),0);
+const H=headH+sectionHeight('home')+sectionHeight('away')+(ots.length?39+ots.length*62+otRows*20:0)+36;
 const cv=document.createElement('canvas');cv.width=W;cv.height=H;
 const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
 drawText(ctx,'ミニバスケットボール　デジタルスコアシート',margin,38,29,true);
-drawText(ctx,'大会：'+($('eventName').value||'　　　　　　　')+'　試合日：'+($('matchDate').value||'')+'　会場：'+($('venue').value||''),margin,75,19);
+drawText(ctx,'大会：'+($('eventName').value||'')+'　試合日：'+($('matchDate').value||'')+'　会場：'+($('venue').value||''),margin,75,19);
 drawText(ctx,team('home').name+'　'+score('home')+'　―　'+score('away')+'　'+team('away').name,margin,110,25,true);
-const bandY=132,bandH=54;ctx.fillStyle='#e9eff5';ctx.fillRect(margin,bandY,W-2*margin,bandH);ctx.strokeStyle='#9aaabd';ctx.strokeRect(margin,bandY,W-2*margin,bandH);
-drawText(ctx,'Q別得点',margin+12,bandY+22,16,true);
-const scoreStart=margin+150,scoreGap=(W-margin-scoreStart)/periods.length;
-periods.forEach((q,i)=>{const cx=scoreStart+i*scoreGap+scoreGap/2;drawText(ctx,q<=4?q+'Q':'OT'+(q-4),cx,bandY+21,15,true,'#172538','center');drawText(ctx,score('home',q)+' － '+score('away',q),cx,bandY+43,18,true,'#172538','center')});
+const qY=132,qH=54;ctx.fillStyle='#e9eff5';ctx.fillRect(margin,qY,W-2*margin,qH);ctx.strokeStyle='#9aaabd';ctx.lineWidth=1;ctx.strokeRect(margin,qY,W-2*margin,qH);
+drawText(ctx,'Q別得点',margin+12,qY+22,16,true);
+const gap=(W-margin-(margin+150))/regulation.length;
+regulation.forEach((q,i)=>{const x=margin+150+i*gap+gap/2;drawText(ctx,q+'Q',x,qY+21,15,true,'#172538','center');drawText(ctx,score('home',q)+' － '+score('away',q),x,qY+43,18,true,'#172538','center')});
 function drawSection(t,y){
- const teamName=team(t).name,rows=rowPlayers[t],pmark=participation(t);
- drawText(ctx,(t==='home'?'チームA　':'チームB　')+teamName,margin,y+25,23,true);
+ const z=totals(t),twoM=z.p2m,twoA=z.p2a,threeM=z.p3m,threeA=z.p3a,ftM=z.ftm,ftA=z.fta;
+ drawText(ctx,(t==='home'?'チームA　':'チームB　')+team(t).name,margin,y+25,23,true);
  drawText(ctx,'得点：'+score(t),W-margin,y+25,22,true,'#172538','right');
- const z=totals(t);
- const parts=[['2P',z.p2m,z.p2a],['3P',z.p3m,z.p3a],['FG',z.p2m+z.p3m,z.p2a+z.p3a],['FT',z.ftm,z.fta]];
- let xx=margin;drawText(ctx,'シュート集計：',xx,y+55,16,true);xx+=132;
- for(const [label,m,a] of parts){const v=label+' '+m+'/'+a+' ('+pct(m,a)+')';drawText(ctx,v,xx,y+55,16,true,a>0&&m/a>=.8?'#d71920':'#172538');ctx.font='bold 16px sans-serif';xx+=ctx.measureText(v).width+20}
- drawText(ctx,'リバウンド OR '+z.oreb+' / DR '+z.dreb+' / 合計 '+(z.oreb+z.dreb)+'　　TO '+z.to+'　　ファウル '+z.pf+'　　HC T '+staffFoulCount(t,'HC')+' / AC T '+staffFoulCount(t,'AC'),margin,y+80,15,true);
- y+=112;
+ const parts=[['2P',twoM,twoA],['3P',threeM,threeA],['FG',twoM+threeM,twoA+threeA],['FT',ftM,ftA]];
+ let sx=margin;drawText(ctx,'シュート集計：',sx,y+55,17,true);sx+=142;
+ for(const [label,m,a] of parts){const txt=label+' '+m+'/'+a+' ('+pct(m,a)+')';drawText(ctx,txt,sx,y+55,17,true,a>0&&m/a>=.8?'#d71920':'#172538');ctx.font='bold 17px sans-serif';sx+=ctx.measureText(txt).width+22}
+ drawText(ctx,'リバウンド OR '+z.oreb+' / DR '+z.dreb+' / 合計 '+(z.oreb+z.dreb)+'　　TO '+z.to,margin,y+79,16,true);
+ y+=108;
  let x=margin;
- cols.forEach(c=>{const w=c.w*scale;ctx.fillStyle='#e9eff5';ctx.fillRect(x,y,w,rowH);drawLine(ctx,x,y,x+w,y);drawLine(ctx,x,y,x,y+rowH);ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,rowH-4);ctx.clip();drawText(ctx,c.t,x+4,y+20,12,true);ctx.restore();x+=w});
- drawLine(ctx,W-margin,y,W-margin,y+rowH);y+=rowH;
- const sumStats=no=>getStats(t,no);
- for(const p of rows){
-  const s=sumStats(p.no),events=state.events.filter(e=>e.t===t&&e.no===p.no);
-  const fouls=events.filter(e=>e.type==='foul'&&e.target!=='HC'&&e.target!=='AC').length;
-  const vals=[p.no,p.name||'',...periods.map(q=>pmark[q].has(p.no)?'／':''),events.filter(e=>e.type==='foul'&&e.target!=='HC'&&e.target!=='AC').map((e,i)=>'P'+(i+1)).join(' '),...periods.map(q=>symbols(t,p.no,q)),s.pts,s.p2m+'/'+s.p2a,pct(s.p2m,s.p2a),s.p3m+'/'+s.p3a,pct(s.p3m,s.p3a),s.ftm+'/'+s.fta,pct(s.ftm,s.fta),s.ast,s.oreb+s.dreb,s.to,
-   events.filter(e=>e.type==='to'&&String(e.kind).includes('ドリブル')).length,
-   events.filter(e=>e.type==='to'&&(String(e.kind).includes('パス')||String(e.kind).includes('キャッチ'))).length,
-   events.filter(e=>e.type==='to'&&(String(e.kind).includes('トラベリング')||String(e.kind).includes('ダブル'))).length,s.stl,s.blk];
+ cols.forEach(c=>{const w=c.w*scale;ctx.fillStyle='#e9eff5';ctx.fillRect(x,y,w,rowH);line(ctx,x,y,x+w,y);line(ctx,x,y,x,y+rowH);drawText(ctx,c.t,x+5,y+20,13,true);x+=w});
+ line(ctx,W-margin,y,W-margin,y+rowH);y+=rowH;
+ for(const p of players[t]){
+  const st=getStats(t,p.no),pe=playerEvents(t,p.no),fouls=pe.filter(e=>e.type==='foul'&&e.target!=='HC'&&e.target!=='AC');
+  const toKinds=kind=>pe.filter(e=>e.type==='to'&&kind(String(e.kind||''))).length;
+  const d=toKinds(k=>k.includes('ドリブル')),pp=toKinds(k=>k.includes('パス')||k.includes('キャッチ')),tr=toKinds(k=>k.includes('トラベリング')||k.includes('ダブル'));
+  const vals=[p.no,p.name||'',...regulation.map(q=>played[t][q].has(p.no)?'／':''),fouls.map((e,i)=>'P'+(i+1)).join(' '),...regulation.map(q=>symbols(t,p.no,q)),st.pts,st.p2m+'/'+st.p2a,pct(st.p2m,st.p2a),st.p3m+'/'+st.p3a,pct(st.p3m,st.p3a),st.ftm+'/'+st.fta,pct(st.ftm,st.fta),st.ast,st.oreb+st.dreb,st.to,d,pp,tr,st.stl];
   x=margin;
-  cols.forEach((c,k)=>{const w=c.w*scale;drawLine(ctx,x,y,x+w,y);drawLine(ctx,x,y,x,y+rowH);ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,rowH-4);ctx.clip();const v=vals[k];const hot=(k===cols.findIndex(c=>c.t==='2P%')&&s.p2a>0&&s.p2m/s.p2a>=.8)||(k===cols.findIndex(c=>c.t==='3P%')&&s.p3a>0&&s.p3m/s.p3a>=.8)||(k===cols.findIndex(c=>c.t==='FT%')&&s.fta>0&&s.ftm/s.fta>=.8)||(c.t==='REB'&&Number(v)>=10);drawText(ctx,v,x+4,y+20,12,hot,hot?'#d71920':'#172538');ctx.restore();x+=w});
-  drawLine(ctx,W-margin,y,W-margin,y+rowH);y+=rowH;
+  cols.forEach((c,k)=>{const w=c.w*scale,v=vals[k];line(ctx,x,y,x+w,y);line(ctx,x,y,x,y+rowH);ctx.save();ctx.beginPath();ctx.rect(x+3,y+2,w-6,rowH-4);ctx.clip();const rate=(k===cols.findIndex(c=>c.t==='2P%')&&st.p2a>0&&st.p2m/st.p2a>=.8)||(k===cols.findIndex(c=>c.t==='3P%')&&st.p3a>0&&st.p3m/st.p3a>=.8)||(k===cols.findIndex(c=>c.t==='FT%')&&st.fta>0&&st.ftm/st.fta>=.8);drawText(ctx,v,x+5,y+21,13,rate,rate?'#d71920':'#172538');ctx.restore();x+=w});
+  line(ctx,W-margin,y,W-margin,y+rowH);y+=rowH;
  }
- ctx.fillStyle='#e2eaf1';ctx.fillRect(margin,y,W-2*margin,66);
- x=margin;cols.forEach((c,k)=>{const w=c.w*scale;drawLine(ctx,x,y,x+w,y);drawLine(ctx,x,y,x,y+66);
-  if(k===0){drawText(ctx,'Q別集計',x+3,y+35,11,true)}
-  const qi=periods.findIndex(q=>c.t===q+'Q 記録');
-  if(qi>=0){const q=periods[qi],ev=state.events.filter(e=>e.t===t&&e.q===q),count=(type,kind)=>ev.filter(e=>e.type===type&&(!kind||e.kind===kind)).length;
-   const m2=count('shot','p2')&&ev.filter(e=>e.type==='shot'&&e.kind==='p2'&&e.made).length||0,a2=ev.filter(e=>e.type==='shot'&&e.kind==='p2').length;
-   const m3=ev.filter(e=>e.type==='shot'&&e.kind==='p3'&&e.made).length,a3=ev.filter(e=>e.type==='shot'&&e.kind==='p3').length;
-   const mf=ev.filter(e=>e.type==='ft'&&e.made).length,af=count('ft');
-   drawText(ctx,'2P '+m2+'/'+a2+' ('+pct(m2,a2)+')',x+3,y+16,10,true);drawText(ctx,'3P '+m3+'/'+a3+' ('+pct(m3,a3)+')',x+3,y+30,10,true);drawText(ctx,'FT '+mf+'/'+af+' ('+pct(mf,af)+')',x+3,y+44,10,true);
-   const or=ev.filter(e=>e.type==='reb'&&e.kind==='oreb').length,dr=ev.filter(e=>e.type==='reb'&&e.kind==='dreb').length;drawText(ctx,'OR '+or+' DR '+dr+' REB '+(or+dr),x+3,y+58,10,true);
+ ctx.fillStyle='#e2eaf1';ctx.fillRect(margin,y,W-2*margin,summaryH);
+ x=margin;
+ cols.forEach((c,k)=>{const w=c.w*scale;line(ctx,x,y,x+w,y);line(ctx,x,y,x,y+summaryH);
+  if(k===0)drawText(ctx,'Q別集計',x+4,y+35,12,true);
+  if(k>=7&&k<=10){
+   const q=k-6,qe=evs(t,q),m2=count(qe,'shot','p2')&&qe.filter(e=>e.type==='shot'&&e.kind==='p2'&&e.made).length||0,a2=count(qe,'shot','p2'),m3=qe.filter(e=>e.type==='shot'&&e.kind==='p3'&&e.made).length,a3=count(qe,'shot','p3'),mf=qe.filter(e=>e.type==='ft'&&e.made).length,af=count(qe,'ft'),or=count(qe,'reb','oreb'),dr=count(qe,'reb','dreb');
+   ctx.save();ctx.beginPath();ctx.rect(x+2,y+2,w-4,summaryH-4);ctx.clip();
+   drawText(ctx,'2P '+m2+'/'+a2+' ('+pct(m2,a2)+')',x+4,y+17,11,true);drawText(ctx,'3P '+m3+'/'+a3+' ('+pct(m3,a3)+')',x+4,y+31,11,true);drawText(ctx,'FT '+mf+'/'+af+' ('+pct(mf,af)+')',x+4,y+44,11,true);drawText(ctx,'OR '+or+'  DR '+dr+'  REB '+(or+dr),x+4,y+59,11,true);ctx.restore();
   }
   x+=w;
- });drawLine(ctx,W-margin,y,W-margin,y+66);y+=78;return y;
+ });line(ctx,W-margin,y,W-margin,y+summaryH);return y+summaryH+10;
 }
 let y=drawSection('home',headH);y=drawSection('away',y);
-if(otPeriods.length){
- drawText(ctx,'延長戦（オーバータイム）記録',margin,y+24,21,true);y+=42;
- for(const q of otPeriods){
-  const detail=['home','away'].map(t=>{const ev=state.events.filter(e=>e.t===t&&e.q===q),pts=score(t,q),count=(type,kind)=>ev.filter(e=>e.type===type&&(!kind||e.kind===kind)).length;return team(t).name+' '+pts+'点 / 2P '+ev.filter(e=>e.type==='shot'&&e.kind==='p2'&&e.made).length+'/'+count('shot','p2')+' / 3P '+ev.filter(e=>e.type==='shot'&&e.kind==='p3'&&e.made).length+'/'+count('shot','p3')+' / FT '+ev.filter(e=>e.type==='ft'&&e.made).length+'/'+count('ft')+' / REB '+count('reb')+' / F '+count('foul')});
-  drawText(ctx,'OT'+(q-4),margin,y+18,16,true);drawText(ctx,detail[0],margin+70,y+18,14);drawText(ctx,detail[1],margin+70,y+40,14);y+=58;
-  for(const t of ['home','away'])for(const p of team(t).roster.filter(p=>eventFor(t,p.no,q).length)){const ev=eventFor(t,p.no,q),s=getStats(t,p.no,q);drawText(ctx,team(t).name+' #'+p.no+' '+(p.name||'')+'：'+s.pts+'点 / AST '+s.ast+' / REB '+(s.oreb+s.dreb)+' / TO '+s.to+' / F '+s.pf,margin+70,y+14,12);y+=19}
+if(ots.length){
+ drawText(ctx,'延長戦（オーバータイム）記録',margin,y+26,21,true);y+=39;
+ for(const q of ots){
+  for(const t of ['home','away']){
+   const qe=evs(t,q),z=totals(t,q),detail=team(t).name+' '+score(t,q)+'点 / 2P '+z.p2m+'/'+z.p2a+' / 3P '+z.p3m+'/'+z.p3a+' / FT '+z.ftm+'/'+z.fta+' / OR '+z.oreb+' / DR '+z.dreb+' / F '+z.pf;
+   drawText(ctx,(t==='home'?'OT':'')+(t==='home'?'':'')+(t==='home'?'OT'+(q-4):'') ,margin,y+18,15,true);
+   drawText(ctx,detail,margin+70,y+18,14);y+=22;
+  }
+  y+=12;
+  for(const t of ['home','away'])for(const p of team(t).roster.filter(p=>playerEvents(t,p.no,q).length)){
+   const z=getStats(t,p.no,q);drawText(ctx,team(t).name+' #'+p.no+' '+(p.name||'')+'：'+z.pts+'点 / AST '+z.ast+' / REB '+(z.oreb+z.dreb)+' / TO '+z.to+' / F '+z.pf,margin+70,y+14,12);y+=20;
+  }
  }
 }
 drawText(ctx,'記号：② 2点IN　2 2点OUT　③ 3点IN　3 3点OUT　① FT IN　1 FT OUT　OR / DR リバウンド　F ファウル　A アシスト　D / P / T ターンオーバー　S スティール　B ブロック',margin,H-18,13);
@@ -2460,8 +2460,7 @@ x.fillStyle='#10294b';x.font='bold 28px sans-serif';x.fillText('個人スタッ�
 const homeBottom=drawTable(x,'home',null,top+25);drawTable(x,'away',null,homeBottom+tableGap);
 save(cv,'チーム別・個人スタッツ');
 }
-if(state.format==='u12')u12ScoreSheetPage();else combinedStatsPage();
-combinedShotChartsPage()
+if(state.format==='u12')u12ScoreSheetPage();else{combinedStatsPage();combinedShotChartsPage()}
 
 const notice=$('exportNotice');if(notice){notice.textContent='画像を保存しました（'+files.length+'枚）';notice.classList.remove('hidden');setTimeout(()=>notice.classList.add('hidden'),3500)}
 }
