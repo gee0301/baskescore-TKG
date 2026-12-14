@@ -2202,6 +2202,19 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
 .color-theme-field .muted {margin:5px 0 0}
 
 
+
+/* iPhone landscape: scale the header and scoreboard to 60%, leaving commands untouched. */
+@media (max-width: 1200px) and (orientation: landscape) {
+  body>header {
+    zoom:.6;
+    width:166.666667%;
+  }
+  #game .scoreboard {
+    zoom:.6;
+    width:166.666667%;
+    margin-bottom:0;
+  }
+}
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p><p id="saveStatus" class="save-status" aria-live="polite">保存状態：試合未開始</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
