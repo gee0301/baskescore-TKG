@@ -2203,7 +2203,7 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
 
 
 
-/* iPhone landscape: uniform 60% scale without horizontal stretching. */
+/* iPhone landscape: keep the header/scoreboard at 60%; scale REB onward (commands, players and court) to 80%. */
 @media (max-width: 1200px) and (orientation: landscape) {
   body>header {
     zoom:.6;
@@ -2215,6 +2215,11 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
     width:100%;
     box-sizing:border-box;
     margin-bottom:0;
+  }
+  #game .gamegrid {
+    zoom:.8;
+    width:100%;
+    box-sizing:border-box;
   }
 }
 </style></head><body>
