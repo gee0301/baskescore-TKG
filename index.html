@@ -2321,6 +2321,68 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
     padding:4px 5px!important; min-height:28px!important; font-size:9px!important;
   }
 }
+
+/* Final landscape fit: shot controls span the court end-line height; compress player rows vertically. */
+@media (max-width: 900px) and (orientation: landscape) {
+  #game .gamegrid {
+    align-items:stretch!important;
+    column-gap:3px!important;
+  }
+  #game .playerpanel {
+    min-height:0!important;
+    height:100%!important;
+  }
+  #game .playerpanel-main {
+    display:grid!important;
+    grid-template-rows:minmax(0,1fr)!important;
+    align-items:stretch!important;
+    min-height:0!important;
+    height:100%!important;
+    gap:2px!important;
+    overflow:hidden!important;
+  }
+  #game .playerpanel-main > .playergrid {
+    height:100%!important;
+    min-height:0!important;
+    grid-template-rows:repeat(5,minmax(0,1fr))!important;
+    gap:0!important;
+    padding:1px 2px!important;
+    align-content:stretch!important;
+  }
+  #game .playerpanel-main > .playergrid > .player {
+    min-height:0!important;
+    height:100%!important;
+    padding:0!important;
+    gap:0!important;
+    align-self:stretch!important;
+  }
+  #game .playerpanel-main > .playergrid > .player .jersey {
+    width:25px!important;
+    height:25px!important;
+    flex:0 0 25px!important;
+  }
+  #game .playerpanel-main > .shot-command-side {
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:stretch!important;
+    align-self:stretch!important;
+    height:100%!important;
+    min-height:0!important;
+    gap:2px!important;
+    padding:0!important;
+  }
+  #game .playerpanel-main > .shot-command-side button {
+    flex:1 1 0!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:1px!important;
+    font-size:8px!important;
+    line-height:1!important;
+  }
+  #game .bench {margin-top:2px!important;padding:1px 2px!important}
+  #game .bench label {margin:0!important;line-height:1!important}
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p><p id="saveStatus" class="save-status" aria-live="polite">保存状態：試合未開始</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
