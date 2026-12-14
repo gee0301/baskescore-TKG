@@ -2106,6 +2106,36 @@ body:has(#setup:not(.hidden))::before {
   drop-shadow(-1px -1px 0 #fff)!important;
 }
 
+
+/* Keep the recording workspace in a stable app-like viewport.
+   Scrolling stays inside the page content so browser chrome is less likely
+   to repeatedly slide in and out during score entry. */
+html,body{min-height:100%}
+body.recording-mode{
+ height:100dvh;
+ min-height:0;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ overscroll-behavior-y:none;
+}
+body.recording-mode>header{
+ flex:0 0 auto;
+}
+body.recording-mode>main{
+ flex:1 1 auto;
+ min-height:0;
+ height:0;
+ overflow-y:auto;
+ overflow-x:hidden;
+ overscroll-behavior-y:contain;
+ -webkit-overflow-scrolling:touch;
+ padding-bottom:calc(10px + env(safe-area-inset-bottom));
+}
+body.recording-mode>#modal{
+ overscroll-behavior:contain;
+}
+
 </style></head><body>
 <header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p><p id="saveStatus" class="save-status" aria-live="polite">保存状態：試合未開始</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
 <main>
@@ -2159,7 +2189,7 @@ function saveGame(){if(!state.started)return;try{const payload={version:1,savedA
 function restoreSavedGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const saved=JSON.parse(raw),s=saved&&saved.state;if(!s||saved.version!==1||!s.teams||!Array.isArray(s.events)||!s.teams.home||!s.teams.away)return false;state.format=s.format||'general';state.teams=s.teams;state.events=s.events;state.q=Number(s.q)||1;state.maxQ=Math.max(4,Number(s.maxQ)||4);state.arrow=s.arrow===-1?-1:1;state.arrowManual=!!s.arrowManual;state.started=true;state.finished=!!s.finished;state.timeoutLimit=Number(s.timeoutLimit)||6;state.selected=null;state.pendingCommand=null;state.pendingShot=null;state.spot=null;state.editId=null;state.tab='team';$('format').value=state.format;$('homeName').value=team('home').name;$('awayName').value=team('away').name;$('eventName').value=saved.meta?.eventName||'';$('matchDate').value=saved.meta?.matchDate||$('matchDate').value;$('venue').value=saved.meta?.venue||'';$('homePaste').value=team('home').roster.map(p=>p.no+' '+(p.name||'')).join('\n');$('awayPaste').value=team('away').roster.map(p=>p.no+' '+(p.name||'')).join('\n');drawRoster('home');drawRoster('away');show(state.finished?'stats':'game');updateGame();if(state.finished)renderStats();saveStatus('前回の試合を復元しました｜自動保存中');return true}catch(err){saveStatus('保存データを復元できませんでした。',true);return false}}
 const team=t=>state.teams[t], player=(t,no)=>team(t).roster.find(p=>p.no===Number(no));
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){['intro','setup','lineup','game','stats'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function show(id){['intro','setup','lineup','game','stats'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.body.classList.toggle('recording-mode',id==='game')}
 function modal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('open')}
 function closeModal(){$('modal').classList.remove('open');state.editId=null}
 $('modalClose').onclick=closeModal;
