@@ -2217,6 +2217,71 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
     margin-bottom:0;
   }
 }
+</style></head><body>
+<header><div><h1>🏀 バスケプラス TKG ver.</h1><p>試合記録・リアルタイムスタッツ</p><p id="saveStatus" class="save-status" aria-live="polite">保存状態：試合未開始</p></div><div class="head-actions"><button id="navSetup">試合設定</button><button id="navGame">試合記録</button><button id="navStats">スタッツ</button><button class="gold" id="exportAll">PNG保存</button></div></header>
+<main>
+<section id="intro" class="panel">
+<h2 class="title">試合形式を選択</h2>
+<p class="muted">これから記録する試合の形式を選んでください。</p>
+<div class="choicegrid"><button type="button" class="primary" data-format-start="u12">U12 ミニバス</button><button type="button" class="primary" data-format-start="general">高校・一般</button></div>
+</section>
+<section id="setup" class="panel hidden">
+<h2 class="title">試合設定</h2>
+<div class="notice">試合形式・チーム・選手を設定し、両チームのスターティングメンバー5名を選択して開始します。選手名は任意です。</div>
+<div class="field color-theme-field"><label for="colorTheme">画面カラー設定</label><select id="colorTheme"><option value="light">明色系（標準）</option><option value="hybrid">ハイブリッド系</option><option value="dark">濃色系</option></select><p class="muted">画面の色だけを切り替えます。選択内容はこの端末に保存されます。</p></div>
+<div class="grid2">
+<div class="field"><label>試合形式</label><select id="format"><option value="general">高校・一般</option><option value="u12">U12 ミニバス</option></select></div>
+<div class="field"><label>大会名・遠征名</label><input id="eventName" placeholder="大会名・遠征名"></div>
+<div class="field"><label>試合日</label><input id="matchDate" type="date"></div>
+<div class="field"><label>会場</label><input id="venue" placeholder="会場名"></div>
+</div>
+<div class="grid2">
+<div class="teamsetup home"><h3 style="color:var(--red)">自チーム</h3><div class="field"><label>チーム名</label><input id="homeName" value="自チーム"></div><div class="field"><label>選手登録（背番号 名前／1行1人）</label><textarea id="homePaste" rows="3" placeholder="4 山田&#10;5 佐藤&#10;6 鈴木"></textarea></div><div class="field"><label>選手を1人追加</label><div class="grid2"><input id="homeNo" type="number" min="0" max="99" placeholder="背番号"><input id="homePlayer" placeholder="選手名（任意）"></div><button data-add="home">追加</button></div><div class="chips" id="homeRoster"></div><button data-preset="home">4〜18番を登録</button></div>
+<div class="teamsetup away"><h3 style="color:var(--blue)">相手チーム</h3><div class="field"><label>チーム名</label><input id="awayName" value="相手チーム"></div><div class="field"><label>選手登録（背番号 名前／1行1人）</label><textarea id="awayPaste" rows="3" placeholder="4 田中&#10;5 中村&#10;6 加藤"></textarea></div><div class="field"><label>選手を1人追加</label><div class="grid2"><input id="awayNo" type="number" min="0" max="99" placeholder="背番号"><input id="awayPlayer" placeholder="選手名（任意）"></div><button data-add="away">追加</button></div><div class="chips" id="awayRoster"></div><button data-preset="away">4〜18番を登録</button></div>
+</div>
+
+<div style="text-align:center"><button class="primary" id="start">スターティングメンバー選択へ</button></div>
+</section>
+<section id="lineup" class="panel hidden"><h2 class="title">スターティングメンバー</h2><p class="muted">各チーム5名を選択してください。背番号を押して選択・解除します。</p><div class="grid2"><div><h3 id="lineHomeTitle" style="color:var(--red)">自チーム</h3><div class="chips" id="lineHome"></div></div><div><h3 id="lineAwayTitle" style="color:var(--blue)">相手チーム</h3><div class="chips" id="lineAway"></div></div></div><div class="modalactions"><button id="lineBack">戻る</button><button class="primary" id="lineConfirm">試合開始</button></div></section>
+<section id="game" class="panel hidden">
+<div class="scoreboard"><div class="team-head home-bg"><strong id="gameHomeName">自チーム</strong><div class="team-under"><button id="timeoutHome">TO 0</button><span id="teamFoulsHome">チームファウル 0</span></div></div><div class="scorecenter"><select class="current-quarter" id="currentQ" aria-label="クォーターを選択"><option value="1">1Q</option><option value="2">2Q</option><option value="3">3Q</option><option value="4">4Q</option></select><div class="scoreline"><button id="arrowLeft" class="score-arrow" data-direction="-1" aria-label="左方向を選択">←</button><span id="scoreHome" style="color:var(--red)">0</span><span class="score-separator">-</span><span id="scoreAway" style="color:var(--blue)">0</span><button id="arrowRight" class="score-arrow" data-direction="1" aria-label="右方向を選択">→</button></div><div class="qline" id="qScores"></div></div><div class="team-head away-bg"><strong id="gameAwayName">相手チーム</strong><div class="team-under"><button id="timeoutAway">TO 0</button><span id="teamFoulsAway">チームファウル 0</span></div></div></div>
+
+<div class="gamegrid">
+<div class="commands"><button class="c-reb" data-cmd="reb">REB</button><button class="c-ast" data-cmd="ast">AST</button><button class="c-def" data-cmd="stl">STL</button><button class="c-def" data-cmd="blk">BLK</button><button class="c-foul" data-cmd="foul">FOUL</button><button class="c-to" data-cmd="to">TO</button><button data-cmd="sub">選手交代</button></div>
+<div class="playerpanel home"><h3 class="home-bg" id="homePanelTitle">自チーム｜コート上</h3><div class="playerpanel-main home-main"><div class="playergrid" id="homeCourt"></div><div class="shot-command-side shot-command-left"><button class="c-shot" data-cmd="2in">2P IN</button><button class="c-shot" data-cmd="2out">2P OUT</button><button class="c-shot" data-cmd="ft">FT</button></div></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="homeBench"></div></div></div><div class="court"><div class="hint">選手→コマンド、またはコマンド→選手の順で記録できます。シュートはコート位置もタップします。</div><svg id="shotCourt" viewBox="0 0 560 300" role="img" aria-label="フルコート"><defs><linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d49a"/><stop offset=".5" stop-color="#dcae69"/><stop offset="1" stop-color="#efc987"/></linearGradient><pattern id="woodPlanks" width="112" height="30" patternUnits="userSpaceOnUse"><rect width="112" height="30" fill="url(#woodBase)"/><path d="M0 1H112M0 29H112M56 1V15M0 15H56M84 15V29" stroke="#b98243" stroke-opacity=".25" stroke-width="1"/><path d="M7 8H45M65 22H103" stroke="#fff1d2" stroke-opacity=".22" stroke-width="2"/></pattern></defs><rect x="2" y="2" width="556" height="296" fill="#e83e35"/><rect x="10" y="10" width="540" height="280" fill="url(#woodPlanks)" stroke="#fff" stroke-width="2.5"/><g><rect x="12" y="100" width="88" height="100" fill="#ed463b" stroke="#fff" stroke-width="2"/><rect x="460" y="100" width="88" height="100" fill="#1976e8" stroke="#fff" stroke-width="2"/></g><g fill="none" stroke="#fff" stroke-width="2.3"><path d="M280 10V290"/><circle cx="280" cy="150" r="30"/><path d="M10 28H86A130 130 0 0 1 86 272H10"/><path d="M550 28H474A130 130 0 0 0 474 272H550"/><path d="M100 127.5A22.5 22.5 0 0 1 100 172.5M460 127.5A22.5 22.5 0 0 0 460 172.5"/><path d="M24 135V165M536 135V165"/><circle cx="36" cy="150" r="5"/><circle cx="524" cy="150" r="5"/></g><g id="shotMarks"></g></svg></div>
+
+<div class="tools"><button id="addPlayerGame">選手追加</button><button id="undoLast" class="warn">直前の記録を取消</button><button id="history">履歴・修正</button><button id="statsFromGame">スタッツ確認</button><button id="finish">試合終了</button></div>
+<div class="playerpanel away"><h3 class="away-bg" id="awayPanelTitle">相手チーム｜コート上</h3><div class="playerpanel-main away-main"><div class="shot-command-side shot-command-3p" aria-label="3ポイントシュート"><button class="c-shot" data-cmd="3in">3P IN</button><button class="c-shot" data-cmd="3out">3P OUT</button></div><div class="playergrid" id="awayCourt"></div></div><div class="bench"><label>ベンチ</label><div class="playergrid" id="awayBench"></div></div></div>
+</div>
+<div class="muted" id="selectionLabel" style="margin:8px 0">選手未選択</div><div class="log" id="recentLog">このQの記録がここに表示されます。</div>
+</section>
+<section id="stats" class="panel hidden"><h2 class="title">試合スタッツ</h2><div id="statsMeta" class="muted"></div><div class="statcards" id="teamCards"></div><div class="stats-tabs"><button class="active" data-tab="team">チーム別</button><button data-tab="home">自チーム個人</button><button data-tab="away">相手チーム個人</button><button data-tab="charts">シュートチャート</button><button data-tab="quarters">Q別スタッツ</button></div><div id="statsContent"></div><div class="tools"><button id="backGame">試合画面へ戻る</button><button class="primary" id="exportStats">PNG画像を一括保存</button></div><p id="exportNotice" class="muted hidden" aria-live="polite"></p></section>
+</main>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h3 id="modalTitle">記録</h3><button id="modalClose">閉じる</button></div><div id="modalBody"></div></div></div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), names={home:'自チーム',away:'相手チーム'};
+const state={format:null,teams:{home:{name:'自チーム',roster:[],court:[]},away:{name:'相手チーム',roster:[],court:[]}},events:[],q:1,maxQ:4,arrow:1,arrowManual:false,selected:null,pendingCommand:null,spot:null,pendingShot:null,started:false,finished:false,timeoutLimit:6,tab:'team',editId:null};
+const statsKeys=['pts','p2m','p2a','p3m','p3a','ftm','fta','oreb','dreb','ast','stl','blk','to','pf'];
+const blank=()=>Object.fromEntries(statsKeys.map(k=>[k,0]));
+const SAVE_KEY='basketplus_tkg_recent_match_v1';
+const COLOR_KEY='basketplus_tkg_color_theme_v1';
+function saveStatus(message,isError=false){const el=$('saveStatus');if(el){el.textContent=message;el.style.color=isError?'#ffd4d4':'#d9fbe5'}}
+function saveGame(){if(!state.started)return;try{const payload={version:1,savedAt:new Date().toISOString(),state:{format:state.format,teams:state.teams,events:state.events,q:state.q,maxQ:state.maxQ,arrow:state.arrow,arrowManual:!!state.arrowManual,started:state.started,finished:state.finished,timeoutLimit:state.timeoutLimit},meta:{eventName:$('eventName').value,matchDate:$('matchDate').value,venue:$('venue').value}};localStorage.setItem(SAVE_KEY,JSON.stringify(payload));saveStatus('自動保存済み｜このブラウザに直近1試合を保存しています。');return true}catch(err){saveStatus('保存できませんでした。ブラウザの保存容量・プライベート設定をご確認ください。',true);return false}}
+function restoreSavedGame(){try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;const saved=JSON.parse(raw),s=saved&&saved.state;if(!s||saved.version!==1||!s.teams||!Array.isArray(s.events)||!s.teams.home||!s.teams.away)return false;state.format=s.format||'general';state.teams=s.teams;state.events=s.events;state.q=Number(s.q)||1;state.maxQ=Math.max(4,Number(s.maxQ)||4);state.arrow=s.arrow===-1?-1:1;state.arrowManual=!!s.arrowManual;state.started=true;state.finished=!!s.finished;state.timeoutLimit=Number(s.timeoutLimit)||6;state.selected=null;state.pendingCommand=null;state.pendingShot=null;state.spot=null;state.editId=null;state.tab='team';$('format').value=state.format;$('homeName').value=team('home').name;$('awayName').value=team('away').name;$('eventName').value=saved.meta?.eventName||'';$('matchDate').value=saved.meta?.matchDate||$('matchDate').value;$('venue').value=saved.meta?.venue||'';$('homePaste').value=team('home').roster.map(p=>p.no+' '+(p.name||'')).join('\n');$('awayPaste').value=team('away').roster.map(p=>p.no+' '+(p.name||'')).join('\n');drawRoster('home');drawRoster('away');show(state.finished?'stats':'game');updateGame();if(state.finished)renderStats();saveStatus('前回の試合を復元しました｜自動保存中');return true}catch(err){saveStatus('保存データを復元できませんでした。',true);return false}}
+const team=t=>state.teams[t], player=(t,no)=>team(t).roster.find(p=>p.no===Number(no));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){['intro','setup','lineup','game','stats'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.body.classList.toggle('recording-mode',id==='game')}
+function applyColorTheme(theme,save=true){
+ const allowed=['hybrid','dark','light'],value=allowed.includes(theme)?theme:'hybrid';
+ document.body.classList.remove('theme-hybrid','theme-dark','theme-light');
+ document.body.classList.add('theme-'+value);
+ const picker=$('colorTheme');if(picker)picker.value=value;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=value==='dark'?'#102338':value==='hybrid'?'#172635':'#183653';
+ if(save){try{localStorage.setItem(COLOR_KEY,value)}catch(err){}}
+}
 let initialColorTheme='light';
 try{const savedTheme=localStorage.getItem(COLOR_KEY);initialColorTheme=savedTheme==='dark'?'dark':savedTheme==='hybrid'?'light':'light'}catch(err){}
 applyColorTheme(initialColorTheme,false);
