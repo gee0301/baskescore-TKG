@@ -2428,7 +2428,7 @@ if(ots.length){
  for(const q of ots){
   for(const t of ['home','away']){
    const qe=evs(t,q),z=totals(t,q),detail=team(t).name+' '+score(t,q)+'点 / 2P '+z.p2m+'/'+z.p2a+' / 3P '+z.p3m+'/'+z.p3a+' / FT '+z.ftm+'/'+z.fta+' / OR '+z.oreb+' / DR '+z.dreb+' / F '+z.pf;
-   drawText(ctx,(t==='home'?'OT':'')+(t==='home'?'':'')+(t==='home'?'OT'+(q-4):'') ,margin,y+18,15,true);
+   if(t==='home')drawText(ctx,'OT'+(q-4),margin,y+18,15,true);
    drawText(ctx,detail,margin+70,y+18,14);y+=22;
   }
   y+=12;
