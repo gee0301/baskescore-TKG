@@ -2201,61 +2201,74 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
 .color-theme-field {margin:12px 0 16px;padding:10px;border:1px solid var(--line);border-radius:9px;background:rgba(127,146,166,.06)}
 .color-theme-field .muted {margin:5px 0 0}
 
-/* iPhone landscape: fit the complete recording controls and both five-player lineups. */
-@media (max-width: 900px) and (orientation: landscape) {
+/* iPhone landscape: half-scale recording interface while retaining full-width layout. */
+@media (max-width: 1200px) and (orientation: landscape) {
   html, body { height:100%; }
   body { overflow:hidden; }
-  header { min-height:42px; padding:4px 8px; flex-wrap:nowrap; }
-  header h1 { font-size:clamp(14px,2.5vw,20px); white-space:nowrap; }
-  .head-actions { flex-wrap:nowrap; gap:3px; }
-  .head-actions button { padding:5px 7px; font-size:clamp(9px,1.2vw,12px); white-space:nowrap; }
-  main { height:calc(100dvh - 44px); max-height:calc(100dvh - 44px); margin:0 auto; padding:3px 5px; }
+  body>header {
+    zoom:.5;
+    width:200%;
+    min-height:0;
+    padding:4px 8px;
+    flex-wrap:nowrap;
+  }
+  body>header h1 { white-space:nowrap; }
+  body>header .head-actions { flex-wrap:nowrap; }
+  body>main {
+    height:calc(100dvh - 34px);
+    max-height:calc(100dvh - 34px);
+    min-height:0;
+    overflow:hidden;
+    padding:2px 4px;
+    margin:0 auto;
+  }
   #game:not(.hidden) {
-    height:100%; max-height:100%; overflow:hidden;
-    display:flex; flex-direction:column; gap:3px;
-    padding:5px; margin:0;
+    zoom:.5;
+    width:200%;
+    height:200%;
+    min-height:200%;
+    max-height:none;
+    overflow:hidden;
+    padding:5px;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
   }
-  #game .scoreboard { flex:0 0 auto; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:5px; }
-  #game .team-head { min-height:42px; gap:2px; padding:3px; }
-  #game .team-head strong { font-size:clamp(11px,1.8vw,16px); }
-  #game .team-under { font-size:9px; gap:3px; }
-  #game .team-under button, #game .team-under span { padding:2px 4px; min-width:0; }
-  #game .score { font-size:clamp(25px,4vw,36px); }
-  #game .current-quarter { padding:3px 6px; font-size:12px; }
-  #game .qline { margin-top:2px; font-size:9px; }
-  #game .qline span { padding:2px 4px; }
-  #game .qnav { margin:2px 0; gap:4px; }
-  #game .qnav button { padding:3px 6px; }
+  #game .scoreboard {
+    flex:0 0 auto;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    gap:5px;
+  }
   #game .gamegrid {
-    flex:1 1 auto; min-height:0; overflow:hidden;
-    grid-template-columns:minmax(88px,.78fr) minmax(0,2.8fr) minmax(88px,.78fr);
-    grid-template-rows:auto minmax(0,1fr); gap:4px;
+    flex:1 1 auto;
+    min-height:0;
+    overflow:hidden;
+    grid-template-columns:minmax(0,1fr) minmax(0,3.2fr) minmax(0,1fr)!important;
+    grid-template-rows:auto minmax(0,1fr);
+    gap:4px;
   }
-  #game .gamegrid>.commands { grid-row:1; gap:3px; }
-  #game .gamegrid>.commands button { padding:4px 1px; font-size:clamp(8px,1vw,10px); min-height:27px; }
+  #game .gamegrid>.commands { grid-column:1/-1; grid-row:1; }
   #game .gamegrid .playerpanel.home { grid-column:1; grid-row:2; min-height:0; display:flex; flex-direction:column; }
-  #game .gamegrid .court { grid-column:2; grid-row:2; min-height:0; padding:3px; gap:2px; }
+  #game .gamegrid .court { grid-column:2; grid-row:2; min-height:0; padding:3px; }
   #game .gamegrid .playerpanel.away { grid-column:3; grid-row:2; min-height:0; display:flex; flex-direction:column; }
-  #game .playerpanel h3 { flex:0 0 auto; padding:4px 2px; font-size:9px; }
-  #game .playerpanel-main { flex:1 1 auto; min-height:0; display:flex; align-items:stretch; gap:2px; }
-  #game .playergrid { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr)!important; grid-template-rows:repeat(5,minmax(0,1fr)); gap:1px; padding:2px; }
-  #game .player { height:auto!important; min-height:0!important; padding:0!important; gap:0; }
-  #game .player .jersey { width:24px!important; height:25px!important; flex:0 0 25px!important; }
-  #game .player .jersey b { font-size:11px!important; }
-  #game .player small { font-size:8px!important; line-height:1; }
-  #game .shot-command-side { flex:0 0 27px; display:flex; flex-direction:column; justify-content:space-evenly; gap:2px; }
-  #game .shot-command-side button { padding:3px 1px; font-size:7px; min-height:0; }
-  #game .court .hint { font-size:8px; padding:1px; }
-  #game .court #shotCourt { flex:1 1 auto; min-height:0; max-height:100%!important; height:100%; width:100%; object-fit:contain; }
-  #game .court .commands, #game .court .tools { display:none; }
-  #game .bench { flex:0 0 auto; max-height:44px; overflow:auto; padding:2px; }
-  #game .bench label { font-size:8px; }
-  #game .bench .playergrid { display:flex; flex-wrap:wrap; gap:2px; }
-  #game .bench .player { height:35px!important; min-height:35px!important; }
-  #game .bench .player .jersey { width:20px!important; height:22px!important; flex-basis:22px!important; }
-  #game>.tools { flex:0 0 auto; margin:1px 0; gap:3px; }
-  #game>.tools button { padding:3px 5px; font-size:9px; }
-  #game #selectionLabel { flex:0 0 auto; margin:0!important; font-size:9px; }
+  #game .playerpanel-main { flex:1 1 auto; min-height:0; display:flex; gap:3px; align-items:stretch; }
+  #game .playergrid {
+    flex:1 1 auto;
+    min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:repeat(5,minmax(0,1fr));
+    gap:2px;
+    padding:2px;
+  }
+  #game .playerpanel-main .playergrid>.player {
+    min-height:0!important;
+    height:auto!important;
+    justify-content:center;
+  }
+  #game .court #shotCourt { width:100%; height:100%; max-height:100%; object-fit:contain; }
+  #game .bench { flex:0 0 auto; max-height:44px; overflow:auto; }
   #game #recentLog { display:none; }
 }
 
