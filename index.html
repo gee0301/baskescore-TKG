@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#10294b"><title>バスケプラス TKG ver.</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#183653"><title>バスケプラス TKG ver.</title>
 <style>
 
 /* Shared styles: setup, lineup, game, stats and modal components. Cascade order is intentionally preserved. */
@@ -2211,7 +2211,7 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
 <section id="setup" class="panel hidden">
 <h2 class="title">試合設定</h2>
 <div class="notice">試合形式・チーム・選手を設定し、両チームのスターティングメンバー5名を選択して開始します。選手名は任意です。</div>
-<div class="field color-theme-field"><label for="colorTheme">画面カラー設定</label><select id="colorTheme"><option value="hybrid">ハイブリッド系（おすすめ）</option><option value="dark">濃色系</option><option value="light">明色系</option></select><p class="muted">画面の色だけを切り替えます。選択内容はこの端末に保存されます。</p></div>
+<div class="field color-theme-field"><label for="colorTheme">画面カラー設定</label><select id="colorTheme"><option value="light">明色系（標準）</option><option value="hybrid">ハイブリッド系</option><option value="dark">濃色系</option></select><p class="muted">画面の色だけを切り替えます。選択内容はこの端末に保存されます。</p></div>
 <div class="grid2">
 <div class="field"><label>試合形式</label><select id="format"><option value="general">高校・一般</option><option value="u12">U12 ミニバス</option></select></div>
 <div class="field"><label>大会名・遠征名</label><input id="eventName" placeholder="大会名・遠征名"></div>
@@ -2265,8 +2265,8 @@ function applyColorTheme(theme,save=true){
  if(meta)meta.content=value==='dark'?'#102338':value==='hybrid'?'#172635':'#183653';
  if(save){try{localStorage.setItem(COLOR_KEY,value)}catch(err){}}
 }
-let initialColorTheme='hybrid';
-try{initialColorTheme=localStorage.getItem(COLOR_KEY)||'hybrid'}catch(err){}
+let initialColorTheme='light';
+try{const savedTheme=localStorage.getItem(COLOR_KEY);initialColorTheme=savedTheme==='dark'?'dark':savedTheme==='hybrid'?'light':'light'}catch(err){}
 applyColorTheme(initialColorTheme,false);
 $('colorTheme').addEventListener('change',e=>applyColorTheme(e.target.value,true));
 function modal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('open')}
