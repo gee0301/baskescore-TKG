@@ -2421,7 +2421,7 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
 }
 
 
-/* Reset landscape scaling to 100% and rebalance the three main columns for phones and tablets. */
+/* Landscape: compact player controls and set the court to a 2:1.5 (4:3) aspect ratio. */
 @media (max-width: 1200px) and (orientation: landscape) {
   body>header, #game .scoreboard, #game .gamegrid {
     zoom:1!important;
@@ -2432,10 +2432,10 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
   #game .scoreboard {margin-bottom:6px!important}
   #game .gamegrid {
     display:grid!important;
-    grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr)!important;
+    grid-template-columns:minmax(0,.78fr) minmax(0,2.8fr) minmax(0,.78fr)!important;
     grid-template-rows:auto minmax(0,auto) auto!important;
     align-items:stretch!important;
-    column-gap:6px!important;
+    column-gap:5px!important;
     row-gap:5px!important;
   }
   #game .gamegrid > .commands {grid-column:1/-1!important;grid-row:1!important;margin:0!important}
@@ -2443,86 +2443,26 @@ body.theme-hybrid #game:not(.hidden) .tools button:not(.primary):not(.warn):not(
   #game .gamegrid > .court {grid-column:2!important;grid-row:2!important;min-width:0!important;align-self:stretch!important}
   #game .gamegrid > .playerpanel.away {grid-column:3!important;grid-row:2!important}
   #game .gamegrid > .tools {grid-column:1/-1!important;grid-row:3!important;margin:0!important}
-  #game .playerpanel {
-    display:flex!important;
-    flex-direction:column!important;
-    min-width:0!important;
-    min-height:0!important;
-    height:100%!important;
-  }
-  #game .playerpanel h3 {padding:5px 3px!important;font-size:clamp(10px,1.15vw,14px)!important}
-  #game .playerpanel-main {
-    display:grid!important;
-    grid-template-rows:minmax(0,1fr)!important;
-    flex:1 1 auto!important;
-    min-height:0!important;
-    height:auto!important;
-    gap:4px!important;
-    overflow:hidden!important;
-  }
-  #game .playerpanel-main.home-main {grid-template-columns:minmax(0,1.15fr) minmax(42px,.85fr)!important}
-  #game .playerpanel-main.away-main {grid-template-columns:minmax(42px,.85fr) minmax(0,1.15fr)!important}
-  #game .playerpanel-main > .playergrid {
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:repeat(5,minmax(0,1fr))!important;
-    align-content:stretch!important;
-    align-items:stretch!important;
-    min-height:0!important;
-    height:100%!important;
-    gap:2px!important;
-    padding:3px 2px!important;
-  }
-  #game .playerpanel-main > .playergrid > .player {
-    display:flex!important;
-    flex-direction:row!important;
-    align-items:center!important;
-    justify-content:flex-start!important;
-    min-width:0!important;
-    min-height:0!important;
-    height:100%!important;
-    padding:1px!important;
-    gap:4px!important;
-    overflow:hidden!important;
-  }
-  #game .playerpanel-main > .playergrid > .player .jersey {
-    width:30px!important;height:32px!important;flex:0 0 30px!important;margin:0!important;
-  }
-  #game .playerpanel-main > .playergrid > .player small {
-    min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;
-    font-size:clamp(8px,1vw,11px)!important;line-height:1.1!important;
-  }
-  #game .playerpanel-main > .playergrid > .player .pf {font-size:9px!important;flex:0 0 auto!important}
-  #game .playerpanel-main > .shot-command-side {
-    display:flex!important;
-    flex-direction:column!important;
-    justify-content:stretch!important;
-    align-items:stretch!important;
-    min-width:0!important;
-    min-height:0!important;
-    height:100%!important;
-    gap:3px!important;
-    padding:3px 1px!important;
-    overflow:hidden!important;
-  }
-  #game .playerpanel-main > .shot-command-side button {
-    flex:1 1 0!important;
-    width:100%!important;
-    min-height:0!important;
-    height:auto!important;
-    padding:3px 1px!important;
-    font-size:clamp(8px,1vw,12px)!important;
-    line-height:1.1!important;
-    white-space:normal!important;
-  }
-  #game .bench {flex:0 0 auto!important;padding:3px!important}
-  #game .bench label {font-size:9px!important}
-  #game .bench .playergrid {gap:2px!important;padding:2px 0!important}
-  #game .court {padding:5px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
-  #game .court #shotCourt {display:block!important;width:100%!important;height:auto!important;max-height:none!important}
-  #game .court .hint {font-size:clamp(8px,.9vw,11px)!important;padding:3px!important;margin:0!important}
-  #game .commands {gap:4px!important}
-  #game .commands button,#game .tools button {padding:6px 5px!important;min-height:32px!important;font-size:clamp(9px,1vw,12px)!important}
+  #game .playerpanel {display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:100%!important}
+  #game .playerpanel h3 {padding:4px 2px!important;font-size:clamp(9px,1vw,12px)!important}
+  #game .playerpanel-main {display:grid!important;grid-template-rows:minmax(0,1fr)!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;gap:3px!important;overflow:hidden!important}
+  #game .playerpanel-main.home-main {grid-template-columns:minmax(0,1fr) minmax(34px,.65fr)!important}
+  #game .playerpanel-main.away-main {grid-template-columns:minmax(34px,.65fr) minmax(0,1fr)!important}
+  #game .playerpanel-main > .playergrid {display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;align-content:stretch!important;align-items:stretch!important;min-height:0!important;height:100%!important;gap:1px!important;padding:2px 1px!important}
+  #game .playerpanel-main > .playergrid > .player {display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;min-width:0!important;min-height:0!important;height:100%!important;padding:0!important;gap:2px!important;overflow:hidden!important}
+  #game .playerpanel-main > .playergrid > .player .jersey {width:25px!important;height:27px!important;flex:0 0 25px!important;margin:0!important}
+  #game .playerpanel-main > .playergrid > .player small {min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(7px,.8vw,9px)!important;line-height:1!important}
+  #game .playerpanel-main > .playergrid > .player .pf {font-size:8px!important;flex:0 0 auto!important}
+  #game .playerpanel-main > .shot-command-side {display:flex!important;flex-direction:column!important;justify-content:stretch!important;align-items:stretch!important;min-width:0!important;min-height:0!important;height:100%!important;gap:2px!important;padding:2px 0!important;overflow:hidden!important}
+  #game .playerpanel-main > .shot-command-side button {flex:1 1 0!important;width:100%!important;min-height:0!important;height:auto!important;padding:2px 0!important;font-size:clamp(7px,.8vw,9px)!important;line-height:1!important;white-space:normal!important}
+  #game .bench {flex:0 0 auto!important;padding:2px!important}
+  #game .bench label {font-size:8px!important}
+  #game .bench .playergrid {gap:1px!important;padding:1px 0!important}
+  #game .court {padding:4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+  #game .court #shotCourt {display:block!important;width:100%!important;height:auto!important;aspect-ratio:4 / 3!important;max-height:none!important;preserveAspectRatio:none}
+  #game .court .hint {font-size:clamp(7px,.75vw,9px)!important;padding:2px!important;margin:0!important}
+  #game .commands {gap:3px!important}
+  #game .commands button,#game .tools button {padding:5px 4px!important;min-height:28px!important;font-size:clamp(8px,.85vw,10px)!important}
 }
 
 </style></head><body>
